@@ -263,6 +263,8 @@ function runNuxtConsumer(rootDir, artifactByName, rootManifest, catalog) {
       nuxt: catalogVersion(catalog, 'nuxt'),
     },
     devDependencies: {
+      // Nuxt names Rolldown as a required peer, and autoInstallPeers is off here.
+      rolldown: catalogVersion(catalog, 'rolldown'),
       typescript: catalogVersion(catalog, 'typescript'),
       'vue-tsc': catalogVersion(catalog, 'vue-tsc'),
     },
@@ -282,6 +284,8 @@ function runNuxtConsumer(rootDir, artifactByName, rootManifest, catalog) {
       '  allowedVersions:',
       '    # Nuxt 4.4 resolves newer devtools whose optional unctx peer expects a newer parser.',
       "    oxc-parser: '*'",
+      '    # Newer third-party devtools (@dxup/nuxt) ask for a newer kit than the Nuxt under test.',
+      "    '@nuxt/kit': '*'",
       "    vite: '*'",
       'overrides:',
       `  '@lupinum/vue-photo': ${JSON.stringify(`file:${vueTarball}`)}`,
