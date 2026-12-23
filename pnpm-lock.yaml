@@ -36,7 +36,7 @@ overrides:
   '@vitest/mocker': 5.0.3
   brace-expansion@>=2.0.0 <3.0.0: 2.1.7
   brace-expansion@>=4.0.0 <5.0.12: 5.0.12
-  browserslist: 4.29.6
+  browserslist: 4.30.0
   devalue: 5.9.4
   esbuild: 0.28.2
   fast-uri: 3.1.9
@@ -3819,8 +3819,8 @@ packages:
     resolution: {integrity: sha512-yQbXgO/OSZVD2IsiLlro+7Hf6Q18EJrKSEsdoMzKePKXct3gvD8oLcOQdIzGupr5Fj+EDe8gO/lxc1BzfMpxvA==}
     engines: {node: '>=8'}
 
-  browserslist@4.29.6:
-    resolution: {integrity: sha512-CmVVIQ3RVc5HxYEc9X84GvxK/C8C1wH8TlKAiO7uTxF8PDwt7r8t9Qk3J9NkMOVzX5O/HbLv3yzxZg9HPrnI9w==}
+  browserslist@4.30.0:
+    resolution: {integrity: sha512-t4ozzUM4hG9tl8A7aKwCVFmXBSbKDkYeduivsnuYQ50ZremInN4uYkxAq4AnwqLxOp03cC4cMf3Dl2VkCxOUEQ==}
     engines: {node: ^6 || ^7 || ^8 || ^9 || ^10 || ^11 || ^12 || >=13.7}
     hasBin: true
 
@@ -7445,7 +7445,7 @@ snapshots:
     dependencies:
       '@babel/compat-data': 7.29.7
       '@babel/helper-validator-option': 7.29.7
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       lru-cache: 5.1.1
       semver: 6.3.1
 
@@ -11052,7 +11052,7 @@ snapshots:
 
   autoprefixer@10.5.4(postcss@8.5.28):
     dependencies:
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       caniuse-lite: 1.0.30001814
       fraction.js: 5.3.4
       picocolors: 1.1.1
@@ -11140,7 +11140,7 @@ snapshots:
     dependencies:
       fill-range: 7.1.1
 
-  browserslist@4.29.6:
+  browserslist@4.30.0:
     dependencies:
       baseline-browser-mapping: 2.11.46
       caniuse-lite: 1.0.30001835
@@ -11204,14 +11204,14 @@ snapshots:
 
   caniuse-api@3.0.0:
     dependencies:
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       caniuse-lite: 1.0.30001814
       lodash.memoize: 4.1.2
       lodash.uniq: 4.5.0
 
   caniuse-api@4.0.0:
     dependencies:
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       caniuse-lite: 1.0.30001814
 
   caniuse-lite@1.0.30001814: {}
@@ -11395,7 +11395,7 @@ snapshots:
 
   cssnano-preset-default@7.0.17(postcss@8.5.28):
     dependencies:
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       css-declaration-sorter: 7.4.0(postcss@8.5.28)
       cssnano-utils: 5.0.3(postcss@8.5.28)
       postcss: 8.5.28
@@ -11429,7 +11429,7 @@ snapshots:
 
   cssnano-preset-default@8.0.2(postcss@8.5.28):
     dependencies:
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       cssnano-utils: 6.0.1(postcss@8.5.28)
       postcss: 8.5.28
       postcss-calc: 10.1.1(postcss@8.5.28)
@@ -13607,7 +13607,7 @@ snapshots:
   postcss-colormin@7.0.10(postcss@8.5.28):
     dependencies:
       '@colordx/core': 5.5.0
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       caniuse-api: 3.0.0
       postcss: 8.5.28
       postcss-value-parser: 4.2.0
@@ -13615,20 +13615,20 @@ snapshots:
   postcss-colormin@8.0.1(postcss@8.5.28):
     dependencies:
       '@colordx/core': 5.5.0
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       caniuse-api: 4.0.0
       postcss: 8.5.28
       postcss-value-parser: 4.2.0
 
   postcss-convert-values@7.0.12(postcss@8.5.28):
     dependencies:
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       postcss: 8.5.28
       postcss-value-parser: 4.2.0
 
   postcss-convert-values@8.0.1(postcss@8.5.28):
     dependencies:
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       postcss: 8.5.28
       postcss-value-parser: 4.2.0
 
@@ -13680,7 +13680,7 @@ snapshots:
 
   postcss-merge-rules@7.0.11(postcss@8.5.28):
     dependencies:
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       caniuse-api: 3.0.0
       cssnano-utils: 5.0.3(postcss@8.5.28)
       postcss: 8.5.28
@@ -13688,7 +13688,7 @@ snapshots:
 
   postcss-merge-rules@8.0.1(postcss@8.5.28):
     dependencies:
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       caniuse-api: 4.0.0
       cssnano-utils: 6.0.1(postcss@8.5.28)
       postcss: 8.5.28
@@ -13720,21 +13720,21 @@ snapshots:
 
   postcss-minify-params@7.0.9(postcss@8.5.28):
     dependencies:
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       cssnano-utils: 5.0.3(postcss@8.5.28)
       postcss: 8.5.28
       postcss-value-parser: 4.2.0
 
   postcss-minify-params@8.0.1(postcss@8.5.28):
     dependencies:
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       cssnano-utils: 6.0.1(postcss@8.5.28)
       postcss: 8.5.28
       postcss-value-parser: 4.2.0
 
   postcss-minify-selectors@7.1.2(postcss@8.5.28):
     dependencies:
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       caniuse-api: 3.0.0
       cssesc: 3.0.0
       postcss: 8.5.28
@@ -13742,7 +13742,7 @@ snapshots:
 
   postcss-minify-selectors@8.0.2(postcss@8.5.28):
     dependencies:
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       caniuse-api: 4.0.0
       cssesc: 3.0.0
       postcss: 8.5.28
@@ -13813,13 +13813,13 @@ snapshots:
 
   postcss-normalize-unicode@7.0.9(postcss@8.5.28):
     dependencies:
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       postcss: 8.5.28
       postcss-value-parser: 4.2.0
 
   postcss-normalize-unicode@8.0.1(postcss@8.5.28):
     dependencies:
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       postcss: 8.5.28
       postcss-value-parser: 4.2.0
 
@@ -13857,13 +13857,13 @@ snapshots:
 
   postcss-reduce-initial@7.0.9(postcss@8.5.28):
     dependencies:
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       caniuse-api: 3.0.0
       postcss: 8.5.28
 
   postcss-reduce-initial@8.0.1(postcss@8.5.28):
     dependencies:
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       caniuse-api: 4.0.0
       postcss: 8.5.28
 
@@ -14446,13 +14446,13 @@ snapshots:
 
   stylehacks@7.0.11(postcss@8.5.28):
     dependencies:
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       postcss: 8.5.28
       postcss-selector-parser: 7.1.6
 
   stylehacks@8.0.1(postcss@8.5.28):
     dependencies:
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       postcss: 8.5.28
       postcss-selector-parser: 7.1.6
 
@@ -14839,7 +14839,7 @@ snapshots:
 
   update-browserslist-db@1.4.0(browserslist@4.29.6):
     dependencies:
-      browserslist: 4.29.6
+      browserslist: 4.30.0
       escalade: 3.2.0
       picocolors: 1.1.1
 
