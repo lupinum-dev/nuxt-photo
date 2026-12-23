@@ -2,9 +2,31 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>lupinum-dev/lupinum-oss//renovate/library"],
   "packageRules": [
-    { "groupName": "Nuxt ecosystem", "matchPackageNames": ["@vue/**", "@vitejs/plugin-vue", "vue-tsc"] },
-    { "groupName": "Vite+ toolchain", "matchPackageNames": ["vite-plus", "@voidzero-dev/**", "vite", "vitest", "@vitest/**", "rolldown", "typescript"] },
-    { "groupName": "Ginko docs", "matchPackageNames": ["@lupinum/ginko-content", "@lupinum/ginko-docs"] },
-    { "description": "The Embla packages are an exact prerelease tuple.", "groupName": "Embla carousel", "matchPackageNames": ["embla-carousel", "embla-carousel-autoplay"], "rangeStrategy": "pin" }
+    {
+      "groupName": "Nuxt ecosystem",
+      "matchPackageNames": ["@vue/**", "@vitejs/plugin-vue", "vue-tsc"]
+    },
+    {
+      "groupName": "Vite+ toolchain",
+      "matchPackageNames": [
+        "vite-plus",
+        "@voidzero-dev/**",
+        "vite",
+        "vitest",
+        "@vitest/**",
+        "rolldown",
+        "typescript"
+      ]
+    },
+    {
+      "groupName": "Ginko docs",
+      "matchPackageNames": ["@lupinum/ginko-content", "@lupinum/ginko-docs"]
+    },
+    {
+      "description": "The Embla packages are an exact prerelease tuple.",
+      "groupName": "Embla carousel",
+      "matchPackageNames": ["embla-carousel", "embla-carousel-autoplay"],
+      "rangeStrategy": "pin"
+    }
   ]
 }
