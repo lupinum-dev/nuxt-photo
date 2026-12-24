@@ -303,3 +303,28 @@
   photo change as one tagged state (`idle`, `lead`, `asked`, `jump`) instead of six
   variables and two timers. The open's caption handoff lost its last hand-made curve: it is
   linear like every other part of the open.
+- **D38 (2026-11-23): The Vue package ships compiled components.** `.vue` files in `dist`
+  needed a bundler setting in every app: Nuxt's dev server loaded them with Node (500,
+  "Unknown file extension .vue") unless the module added the package to `build.transpile`,
+  and plain Vite's dev server pre-bundled the entries but loaded the `.vue` files and their imports
+  beside the pre-bundle, so module state existed twice and `createPhoto` options never
+  reached the components. `build.config.ts` keeps `mkdist` for declarations and stylesheets
+  and replaces its JavaScript with a Vite library build (`preserveModules`, one file per
+  source module). Self-references (`@lupinum/vue-photo/viewer`, `/locales/*`) stay bare
+  imports, so Nuxt still aliases them and the viewer stays a lazy chunk. The Nuxt module
+  generates the viewer host as an app component with `<style src>` blocks: a CSS import in a
+  compiled package module loads on the client but is missing from the server HTML of a deep
+  link, because Nuxt inlines and links server styles only for components it compiles. The
+  Vue package's `/viewer-structure` and `/viewer-themed` hosts (never released) are gone.
+  The module keeps `build.transpile`: Nuxt's aliases apply only to code Vite transforms, and
+  without it the dev server loads the package with Node, which renders the default viewer
+  host of a deep link without its lightbox CSS. Sizes did not change. `scripts/lib/vite-dev-modules.mjs` fails a packed consumer whose dev server loads
+  package files beside the pre-bundle.
+- **D39 (2026-12-24): The Nuxt module removes the viewer from Nuxt's prefetch hints.** Nuxt
+  writes `<link rel="prefetch">` for the lazy imports of every rendered component, so a page
+  with a photo can download the viewer (about 50 kB) at once, also with save-data on.
+  `vue-bundle-renderer` skips the hint in an import cycle when the viewer's file name sorts
+  before the other chunks: true for the `.vue` host in an app with an `app/` folder, false for
+  an app with its pages in the project root and for the generated host of D38. A
+  `build:manifest` hook drops the viewer from `dynamicImports` instead of relying on that; the
+  components load it on intent or when the browser is idle.
