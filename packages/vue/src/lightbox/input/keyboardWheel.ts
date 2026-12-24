@@ -75,16 +75,22 @@ export function createKeyboardWheelHandlers(config: KeyboardWheelConfig) {
     const baseDirection = event.key === 'ArrowRight' ? -1 : event.key === 'ArrowLeft' ? 1 : 0
     const rtl = config.direction?.value === 'rtl'
     const direction = rtl ? -baseDirection : baseDirection
-    if (!direction) return
+    const vertical = event.key === 'ArrowDown' ? -1 : event.key === 'ArrowUp' ? 1 : 0
+    if (!direction && !vertical) return
 
     if (config.isZoomedIn.value) {
       const pan = config.getCurrentPan()
       config.setCurrentPanImmediate(
-        config.clampPan({ x: pan.x + direction * 80, y: pan.y }, config.getCurrentScale()),
+        config.clampPan(
+          { x: pan.x + direction * 80, y: pan.y + vertical * 80 },
+          config.getCurrentScale(),
+        ),
       )
       return
     }
 
+    // Up and down only pan; they do not change the photo.
+    if (!direction) return
     if (config.transitionInProgress.value) return
     if (direction < 0) config.goToNext()
     else config.goToPrev()

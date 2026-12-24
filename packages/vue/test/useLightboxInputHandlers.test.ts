@@ -171,6 +171,22 @@ describe('useLightboxInputHandlers', () => {
     expect(setCurrentPanImmediate).toHaveBeenNthCalledWith(2, { x: 0, y: 0 })
   })
 
+  it.each(['ltr', 'rtl'] as const)('pans up and down only while zoomed in (%s)', (direction) => {
+    const zoomed = createGestureConfig(true)
+    zoomed.config.direction.value = direction
+    const fit = createGestureConfig(false)
+    for (const { config } of [zoomed, fit]) {
+      const gestures = useLightboxInputHandlers(config)
+      gestures.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowDown' }))
+      gestures.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowUp' }))
+      expect(config.goToNext).not.toHaveBeenCalled()
+      expect(config.goToPrev).not.toHaveBeenCalled()
+    }
+
+    expect(zoomed.setCurrentPanImmediate.mock.calls).toEqual([[{ x: 0, y: -80 }], [{ x: 0, y: 0 }]])
+    expect(fit.setCurrentPanImmediate).not.toHaveBeenCalled()
+  })
+
   it('ignores keydown events that were already handled', () => {
     const { config } = createGestureConfig(false)
     const gestures = useLightboxInputHandlers(config)
