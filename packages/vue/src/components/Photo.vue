@@ -167,7 +167,8 @@ const buttonStyle = {
 
 // Attributes that describe or observe the control belong to the button, the rest to the figure.
 const attrs = useAttrs()
-const BUTTON_ATTR = /^(?:aria-.+|tabindex|onfocus|onblur)$/i
+// Vue adds modifiers to a listener's name: `@focus.once` arrives as `onFocusOnce`.
+const BUTTON_ATTR = /^(?:aria-.+|tabindex|on(?:focus|blur)(?:once|passive|capture)*)$/i
 function splitAttrs() {
   const figure: Record<string, unknown> = {}
   const button: Record<string, unknown> = {}

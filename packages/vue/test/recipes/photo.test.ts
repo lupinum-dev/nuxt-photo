@@ -130,6 +130,24 @@ describe('Photo', () => {
     mounted.unmount()
   })
 
+  // Wrong behaviour caught: the listener stays on the figure, where `focus` and `blur` of the button never arrive.
+  it('gives focus listeners with modifiers to the button', async () => {
+    const calls: string[] = []
+    const mounted = await mountComponent(Photo, {
+      props: {
+        photo: makePhoto({ id: 'focus', alt: 'A lake' }),
+        lightbox: { transition: 'none' as const },
+        onFocusOnce: () => calls.push('focus'),
+        onBlurOnce: () => calls.push('blur'),
+      },
+    })
+    const button = mounted.container.querySelector('button')!
+    for (const type of ['focus', 'blur', 'focus', 'blur'])
+      button.dispatchEvent(new FocusEvent(type))
+    expect(calls).toEqual(['focus', 'blur'])
+    mounted.unmount()
+  })
+
   it('keeps setup-time lightbox capability stable and warns on changes', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const photo = makePhoto({ id: 'static-photo' })
