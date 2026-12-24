@@ -177,7 +177,7 @@
 - **D28 (2026-11-15): Exact version pins and `h3` stay.** They follow the
   Lupinum OSS dependency policy; changing them is a release-time decision for
   the owner, not part of this redesign.
-  Changed 2026-12-24 for 1.0.1: `@nuxt/kit`, `@nuxt/schema` and `h3` are caret
+  Changed 2026-12-24 (Matthias) for 1.0.1: `@nuxt/kit`, `@nuxt/schema` and `h3` are caret
   ranges, so apps get upstream security fixes without a release here. The Nuxt
   minimum is 4.6.4, the first `@nuxt/schema` without GHSA-mjrq-cffv-q4qc.
 - **D29 (2026-11-15): Size limits are the measured size plus 5%.** Every
