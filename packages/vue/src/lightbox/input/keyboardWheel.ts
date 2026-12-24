@@ -44,7 +44,8 @@ export function createKeyboardWheelHandlers(config: KeyboardWheelConfig) {
 
   function onWheel(event: WheelEvent) {
     if (!config.isOpen.value || config.animating.value) return
-    if (isScrollableCaption(event.target)) return
+    // A trackpad pinch arrives as a wheel with Ctrl; unhandled, it would zoom the whole page.
+    if (!event.ctrlKey && isScrollableCaption(event.target)) return
 
     const now = performance.now()
     const isTrackpad = Math.abs(event.deltaY) < 100 && Math.abs(event.deltaX) < 100
