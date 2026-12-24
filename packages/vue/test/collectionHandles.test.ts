@@ -111,6 +111,32 @@ describe('collection lightbox handles', () => {
     host.remove()
   })
 
+  it('ends a pending open when the gallery unmounts before its lightbox has loaded', async () => {
+    const component = defineAsyncComponent(() => new Promise<Component>(() => {}))
+    const album = ref<GalleryHandle | null>(null)
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const app = createApp({
+      render: () =>
+        h(PhotoAlbum, {
+          ref: album,
+          photos: [makePhoto({ id: 'gone' })],
+          lightbox: { component, transition: 'none' },
+        }),
+    })
+    app.mount(host)
+    await flushUi()
+
+    const ended = vi.fn()
+    void album.value!.open(0).then(ended)
+    await flushUi()
+    expect(ended).not.toHaveBeenCalled()
+    app.unmount()
+    await flushUi()
+    expect(ended).toHaveBeenCalledOnce()
+    host.remove()
+  })
+
   it('maps nested album-local indexes through stable photo ids', async () => {
     const canonical = [
       makePhoto({ id: 'before' }),
