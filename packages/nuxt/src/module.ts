@@ -167,7 +167,9 @@ export default defineNuxtModule<NuxtPhotoOptions>({
       let reloadFolders: (() => Promise<void>) | undefined
       nuxt.hook('ready', () => {
         const nitro = useNitro()
-        reloadFolders = () => nitro.hooks.callHook('rollup:reload')
+        reloadFolders = async () => {
+          await nitro.hooks.callHook('rollup:reload')
+        }
       })
       if (!nuxt.options.watch.includes(publicDir)) nuxt.options.watch.push(publicDir)
       nuxt.hook('builder:watch', async (_event, path) => {
