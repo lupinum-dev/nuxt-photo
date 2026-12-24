@@ -334,3 +334,9 @@
   unpinned alpha breaks CI without a change of ours. The folder endpoint imports `h3`, which
   Nuxt 5 runs through its Nitro 2 layer (warning `NUXT_B9003`); that layer goes in Nuxt 6. The
   word "preview" goes when Nuxt 5 is stable.
+- **D41 (2026-12-24): The ready-made lightbox shows every caption in full.** A caption uses
+  all the room below its photo, at least `--np-caption-reserve`, and scrolls when it is longer.
+  Before, two lines were the end and nothing said so: a visitor could not reach the rest. The
+  photo does not shrink for a long caption, because photos in one gallery would then jump in
+  size. In the same change, the glow belongs to the theme (the structure CSS alone shows none),
+  and a single photo has no counter and no arrows.
