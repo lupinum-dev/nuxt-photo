@@ -247,6 +247,13 @@ function nestNuxtVueDependency(realNuxtRoot, installedVueRoot) {
   return nestedVueRoot
 }
 
+/**
+ * The Nuxt 5 preview under test: one pinned alpha, moved by hand (D40). Nuxt 5 leaves Vue and the
+ * server engine to the app.
+ */
+const NUXT_5 = '5.0.0-alpha.0'
+const NUXT_5_APP_PACKAGES = { nitro: '3.0.261221-rc', vue: '^3.5.46', jiti: '^2.7.0' }
+
 function runNuxtConsumer(rootDir, artifactByName, rootManifest, catalog) {
   const consumerDir = mkdtempSync(join(tmpdir(), 'nuxt-photo-nuxt-consumer-'))
   const nuxtTarball = copyArtifact(
@@ -263,6 +270,7 @@ function runNuxtConsumer(rootDir, artifactByName, rootManifest, catalog) {
     dependencies: {
       '@lupinum/nuxt-photo': `file:${nuxtTarball}`,
       nuxt: catalogVersion(catalog, 'nuxt'),
+      ...(catalog.nuxt === NUXT_5 ? NUXT_5_APP_PACKAGES : {}),
     },
     devDependencies: {
       // Nuxt names Rolldown as a required peer, and autoInstallPeers is off here.
@@ -431,11 +439,12 @@ export function verifyPackedConsumers(rootDir, artifactPackages) {
   const vueRange = artifactByName.get('@lupinum/vue-photo').packageJson.peerDependencies.vue
   const nuxtRange = artifactByName.get('@lupinum/nuxt-photo').packageJson.peerDependencies.nuxt
   const failures = []
-  for (const [name, range, verify] of [
-    ['vue', vueRange, runVueConsumer],
-    ['nuxt', nuxtRange, runNuxtConsumer],
+  const nuxt4Range = nuxtRange.replace(' || ^5.0.0-0', '')
+  for (const [name, versions, verify] of [
+    ['vue', [peerFloor(vueRange), catalog.vue], runVueConsumer],
+    ['nuxt', [peerFloor(nuxt4Range), catalog.nuxt, NUXT_5], runNuxtConsumer],
   ]) {
-    for (const version of new Set([peerFloor(range), catalog[name]])) {
+    for (const version of new Set(versions)) {
       try {
         verify(rootDir, artifactByName, rootManifest, { ...catalog, [name]: version })
       } catch (error) {

@@ -20,7 +20,7 @@ Use this package for the standard Nuxt experience. It registers the components, 
 ## Requirements
 
 - Node.js 22.18 or 24.11 and later maintenance releases
-- Nuxt 4.4.8 or later
+- Nuxt 4.4.8 or later in Nuxt 4 (Nuxt 5 is a preview)
 - The pixel width and height of each photo, or `localImages: true` for files in `public/`
 
 ## Installation

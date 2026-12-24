@@ -328,3 +328,9 @@
   an app with its pages in the project root and for the generated host of D38. A
   `build:manifest` hook drops the viewer from `dynamicImports` instead of relying on that; the
   components load it on intent or when the browser is idle.
+- **D40 (2026-12-24): Nuxt 5 is a preview.** The peer range is `^4.4.8 || ^5.0.0-0`, and the
+  packed Nuxt consumer also runs on one pinned alpha (`NUXT_5` in
+  `scripts/lib/packed-consumers.mjs`), moved by hand: a range without a test is a guess, and an
+  unpinned alpha breaks CI without a change of ours. The folder endpoint imports `h3`, which
+  Nuxt 5 runs through its Nitro 2 layer (warning `NUXT_B9003`); that layer goes in Nuxt 6. The
+  word "preview" goes when Nuxt 5 is stable.
