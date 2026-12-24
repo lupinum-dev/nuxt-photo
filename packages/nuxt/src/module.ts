@@ -63,11 +63,8 @@ function registerPrimitives(options: NuxtPhotoOptions) {
   return typeof options.components === 'object' && !!options.components.primitives
 }
 
-/**
- * The lazy viewer in the client manifest: the generated host, whose virtual id has encoded slashes,
- * or the package's own host with `css: 'none'`.
- */
-const VIEWER_HOST = /(?:nuxt-photo(?:%2F|\/)viewer-host\.vue|\/lightbox\/ViewerHost\.mjs)$/i
+/** The generated viewer host in the client manifest; its virtual id has encoded slashes. */
+const VIEWER_HOST = /nuxt-photo(?:%2F|\/)viewer-host\.vue$/i
 
 export default defineNuxtModule<NuxtPhotoOptions>({
   meta: {
@@ -131,27 +128,33 @@ export default defineNuxtModule<NuxtPhotoOptions>({
     // keep it global instead (see the CSS list below).
     // The host is an app component: Nuxt collects and inlines server styles only for the
     // `<style>` blocks of components it compiles, not for CSS imported by installed packages.
-    if (options.css !== 'none') {
-      const viewer = await vueEntry('/viewer')
-      const styles = await Promise.all(
-        (options.css === 'all'
+    // It also imports the app's own lightbox, so that component loads with the viewer.
+    const viewer = await vueEntry('/viewer')
+    const viewerStyles = await Promise.all(
+      (options.css === 'none'
+        ? []
+        : options.css === 'all'
           ? ['lightbox-structure', 'lightbox-theme']
           : ['lightbox-structure']
-        ).map((name) => vueEntry(`/styles/${name}.css`)),
-      )
-      nuxt.options.alias['@lupinum/vue-photo/viewer'] = addTemplate({
-        filename: 'nuxt-photo/viewer-host.vue',
-        write: true,
-        getContents: () =>
-          [
-            `<script setup>\nimport ViewerHost from ${JSON.stringify(viewer)}\n</script>`,
-            // Attributes fall through: the bridge prop reaches the host.
-            '<template><ViewerHost /></template>',
-            ...styles.map((css) => `<style src=${JSON.stringify(css)}></style>`),
-            '',
-          ].join('\n'),
-      }).dst
-    }
+      ).map((name) => vueEntry(`/styles/${name}.css`)),
+    )
+    nuxt.options.alias['@lupinum/vue-photo/viewer'] = addTemplate({
+      filename: 'nuxt-photo/viewer-host.vue',
+      write: true,
+      getContents: () =>
+        [
+          '<script setup>',
+          `import ViewerHost from ${JSON.stringify(viewer)}`,
+          ...(lightboxComponent
+            ? [`import AppLightbox from ${JSON.stringify(lightboxComponent)}`]
+            : []),
+          '</script>',
+          // Attributes fall through: the bridge prop reaches the host.
+          `<template><ViewerHost${lightboxComponent ? ' :app-component="AppLightbox"' : ''} /></template>`,
+          ...viewerStyles.map((css) => `<style src=${JSON.stringify(css)}></style>`),
+          '',
+        ].join('\n'),
+    }).dst
     // Nuxt writes a prefetch hint for every lazy chunk, so each page with a photo would download
     // the viewer at once, also when the visitor saves data. The components load it on intent.
     nuxt.hook('build:manifest', (manifest) => {
@@ -162,17 +165,14 @@ export default defineNuxtModule<NuxtPhotoOptions>({
 
     addTemplate({
       filename: 'nuxt-photo-options.mjs',
-      getContents: () => {
-        const config = JSON.stringify({
+      getContents: () =>
+        `export default ${JSON.stringify({
           labels: options.labels,
+          // Every page loads these options; the component is in the lazy viewer host.
           lightbox: options.lightbox ? { ...options.lightbox, component: undefined } : undefined,
           validation: options.validation,
           provider: options.provider,
-        })
-        return lightboxComponent
-          ? `import LightboxComponent from ${JSON.stringify(lightboxComponent)}\nconst options = ${config}\noptions.lightbox.component = LightboxComponent\nexport default options`
-          : `export default ${config}`
-      },
+        })}`,
     })
 
     // Folder data stays in Nitro; only localImages opts into a client-wide lookup.

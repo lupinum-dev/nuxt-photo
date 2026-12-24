@@ -91,8 +91,10 @@ self-reference): `@lupinum/vue-photo/locales/photo`, `/locales/viewer` and
 The Nuxt module sets `nuxt.options.alias` for them: the catalogs become
 generated files with only the app's languages (`locales.ts`), and `/viewer`
 becomes a generated `viewer-host.vue` whose `<style src>` blocks hold the
-lightbox CSS of `css: 'structure'` or `'all'`. The CSS loads with the viewer
-chunk, and a server-rendered deep link inlines it: Nuxt inlines server styles
+lightbox CSS of `css: 'structure'` or `'all'`. The host also imports the app's
+`nuxtPhoto.lightbox.component` and passes it to `ViewerHost` as `appComponent`; a
+gallery's own component wins. Both load with the viewer chunk, and a
+server-rendered deep link inlines the CSS: Nuxt inlines server styles
 only for components it compiles, not for CSS that an installed package imports. The module resolves every Vue entry it registers
 (components, primitives, stylesheets, hosts) from its own location, because an
 app installed with a strict package manager cannot import `@lupinum/vue-photo`

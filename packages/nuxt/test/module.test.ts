@@ -124,8 +124,8 @@ describe('nuxt-photo module', () => {
     hasNuxtModule.mockReset()
   })
 
-  // Catches serializing the path instead of importing the component, or deferring bad paths to build.
-  it('imports the app lightbox component and rejects unresolved paths during setup', async () => {
+  // Catches importing the component into the options every page loads, or deferring bad paths to build.
+  it('imports the app lightbox component in the lazy viewer host and rejects unresolved paths during setup', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'nuxt-photo-lightbox-'))
     const componentPath = join(directory, 'CaptionLightbox.vue')
     await writeFile(componentPath, '<template><p>Custom lightbox</p></template>')
@@ -137,9 +137,14 @@ describe('nuxt-photo module', () => {
       const template = addTemplate.mock.calls.find(
         ([t]) => t.filename === 'nuxt-photo-options.mjs',
       )![0]
-      expect(template.getContents()).toBe(
-        `import LightboxComponent from ${JSON.stringify(componentPath)}\nconst options = {"lightbox":{"minZoom":2}}\noptions.lightbox.component = LightboxComponent\nexport default options`,
+      expect(template.getContents()).toBe('export default {"lightbox":{"minZoom":2}}')
+      const viewerHost = addTemplate.mock.calls.find(
+        ([t]) => t.filename === 'nuxt-photo/viewer-host.vue',
+      )![0]
+      expect(viewerHost.getContents()).toContain(
+        `import AppLightbox from ${JSON.stringify(componentPath)}`,
       )
+      expect(viewerHost.getContents()).toContain('<ViewerHost :app-component="AppLightbox" />')
       expect(lightbox.component).toBe('~/components/CaptionLightbox.vue')
 
       addTemplate.mockClear()
@@ -441,11 +446,6 @@ describe('nuxt-photo module', () => {
     const template = addTemplate.mock.calls.find(
       ([t]) => t.filename === 'nuxt-photo/viewer-host.vue',
     )
-    if (styles.length === 0) {
-      expect(template).toBeUndefined()
-      expect(nuxt.options.alias['@lupinum/vue-photo/viewer']).toBeUndefined()
-      return
-    }
     expect(nuxt.options.alias['@lupinum/vue-photo/viewer']).toBe(
       '/fixture/.nuxt/nuxt-photo/viewer-host.vue',
     )
