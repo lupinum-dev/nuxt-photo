@@ -73,6 +73,26 @@ it.each<[string, Component, Component | undefined, string | undefined]>([
   vueApp.unmount()
 })
 
+// Catches a deep link that opens before the wrapped component is there and stays invisible.
+it('opens a deep link once a wrapped component has loaded', async () => {
+  let load = (_: Component) => {}
+  app.component = defineAsyncComponent(() => new Promise<Component>((resolve) => (load = resolve)))
+  history.replaceState(null, '', '?photo=first')
+  const vueApp = createApp({
+    render: () =>
+      h(PhotoAlbum, { photos: [makePhoto({ id: 'first' })], lightbox: { deepLink: true } }),
+  })
+  vueApp.mount(document.body.appendChild(document.createElement('div')))
+  await flushUi()
+  load(named('wrapped'))
+  await flushUi()
+
+  const backdrop = document.body.querySelector<HTMLElement>('.np-lightbox__backdrop')
+  expect(backdrop?.style.opacity).toBe('1')
+  vueApp.unmount()
+  history.replaceState(null, '', location.pathname)
+})
+
 // Catches a gallery that stays dead after one failed download of the viewer.
 it('loads the viewer again on the next open after a failed download', async () => {
   app.component = null

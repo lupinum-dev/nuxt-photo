@@ -20,10 +20,13 @@ const { bridge } = defineProps<{
   appComponent?: Component
 }>()
 
+let markReady = () => {}
+const ready = new Promise<void>((resolve) => (markReady = resolve))
 const viewer = provideLightbox(bridge.photos, undefined, {
   resolveSlide: bridge.resolveSlide,
   thumbnailFor: bridge.thumbnailFor,
   gallery: bridge.gallery,
+  ready,
 })
 onBeforeUnmount(() => bridge.attach(null))
 
@@ -37,6 +40,7 @@ onErrorCaptured(() => {
 })
 function attach() {
   attached = true
+  markReady()
   bridge.attach(viewer)
 }
 </script>
