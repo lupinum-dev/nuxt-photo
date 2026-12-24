@@ -74,7 +74,7 @@ export default defineNuxtModule<NuxtPhotoOptions>({
     name: '@lupinum/nuxt-photo',
     configKey: 'nuxtPhoto',
     compatibility: {
-      nuxt: '^4.4.8',
+      nuxt: '^4.4.8 || ^5.0.0-0',
     },
   },
   defaults: NUXT_PHOTO_DEFAULTS,

@@ -39,7 +39,7 @@ Nuxt Photo is not suitable when you only need a plain image grid. It is also not
 ## Requirements
 
 - Node.js 22.18 or 24.11 and later maintenance releases
-- Nuxt 4.4.8 or later for `@lupinum/nuxt-photo`
+- Nuxt 4.4.8 or later for `@lupinum/nuxt-photo` (Nuxt 5 is a preview)
 - Vue 3.5 or later for `@lupinum/vue-photo`
 - Image dimensions before render
 
