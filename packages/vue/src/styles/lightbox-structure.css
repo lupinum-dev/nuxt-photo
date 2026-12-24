@@ -299,17 +299,22 @@
     )
   );
   width: var(--np-caption-width);
-  /* It may use all the room below its photo, at least the reserve. A longer one scrolls; the swipe and
-     the wheel zoom leave it alone. */
+  /* It may use all the room below its photo, at least the reserve. A longer one scrolls. */
   max-height: max(
     var(--np-caption-reserve, 104px),
     calc(var(--np-slide-room-below, 0px) - var(--np-caption-gap, 14px) - 12px)
   );
   overflow: hidden auto;
   overscroll-behavior: contain;
-  touch-action: pan-y;
+  /* A scroll container does not take over the `none` of the elements around it. */
+  touch-action: none;
   text-align: start;
   cursor: auto;
+}
+
+/* The browser takes a vertical pan here; a shorter caption leaves it to the swipe that closes. */
+[data-np-slide-caption][data-np-scrollable] {
+  touch-action: pan-y;
 }
 
 .np-lightbox__label h2 {
