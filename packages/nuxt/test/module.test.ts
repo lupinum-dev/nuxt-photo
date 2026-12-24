@@ -144,6 +144,8 @@ describe('nuxt-photo module', () => {
       expect(viewerHost.getContents()).toContain(
         `import AppLightbox from ${JSON.stringify(componentPath)}`,
       )
+      // The library's CSS loads first, so the component's own styles win.
+      expect(viewerHost.getContents()).toMatch(/\.css"\nimport AppLightbox/)
       expect(viewerHost.getContents()).toContain('<ViewerHost :app-component="AppLightbox" />')
       expect(lightbox.component).toBe('~/components/CaptionLightbox.vue')
 
@@ -435,7 +437,7 @@ describe('nuxt-photo module', () => {
   })
 
   // A wrong host loads the theme in 'structure' mode, or no lightbox CSS at all. The host must be
-  // an app component with `<style>` blocks: Nuxt inlines server styles only for those.
+  // an app component: Nuxt inlines server styles only for components it compiles.
   it.each([
     ['none', []],
     ['structure', ['lightbox-structure']],
@@ -453,11 +455,9 @@ describe('nuxt-photo module', () => {
       [
         '<script setup>',
         'import ViewerHost from "/resolved/@lupinum/vue-photo/viewer"',
+        ...styles.map((name) => `import "/resolved/@lupinum/vue-photo/styles/${name}.css"`),
         '</script>',
         '<template><ViewerHost /></template>',
-        ...styles.map(
-          (name) => `<style src="/resolved/@lupinum/vue-photo/styles/${name}.css"></style>`,
-        ),
         '',
       ].join('\n'),
     )

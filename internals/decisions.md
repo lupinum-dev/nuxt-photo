@@ -312,7 +312,7 @@
   and replaces its JavaScript with a Vite library build (`preserveModules`, one file per
   source module). Self-references (`@lupinum/vue-photo/viewer`, `/locales/*`) stay bare
   imports, so Nuxt still aliases them and the viewer stays a lazy chunk. The Nuxt module
-  generates the viewer host as an app component with `<style src>` blocks: a CSS import in a
+  generates the viewer host as an app component that imports the CSS: a CSS import in a
   compiled package module loads on the client but is missing from the server HTML of a deep
   link, because Nuxt inlines and links server styles only for components it compiles. The
   Vue package's `/viewer-structure` and `/viewer-themed` hosts (never released) are gone.

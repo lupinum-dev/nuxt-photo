@@ -126,8 +126,8 @@ export default defineNuxtModule<NuxtPhotoOptions>({
     // The lazy viewer brings the lightbox CSS of the `css` mode, so pages without a photo
     // component load none and a server-rendered deep link inlines it. Registered primitives
     // keep it global instead (see the CSS list below).
-    // The host is an app component: Nuxt collects and inlines server styles only for the
-    // `<style>` blocks of components it compiles, not for CSS imported by installed packages.
+    // The host is an app component: Nuxt collects and inlines server styles only for components
+    // it compiles, not for CSS imported by installed packages.
     // It also imports the app's own lightbox, so that component loads with the viewer.
     const viewer = await vueEntry('/viewer')
     const viewerStyles = await Promise.all(
@@ -145,13 +145,14 @@ export default defineNuxtModule<NuxtPhotoOptions>({
         [
           '<script setup>',
           `import ViewerHost from ${JSON.stringify(viewer)}`,
+          // Before the app's component, so that its styles win over the library's.
+          ...viewerStyles.map((css) => `import ${JSON.stringify(css)}`),
           ...(lightboxComponent
             ? [`import AppLightbox from ${JSON.stringify(lightboxComponent)}`]
             : []),
           '</script>',
           // Attributes fall through: the bridge prop reaches the host.
           `<template><ViewerHost${lightboxComponent ? ' :app-component="AppLightbox"' : ''} /></template>`,
-          ...viewerStyles.map((css) => `<style src=${JSON.stringify(css)}></style>`),
           '',
         ].join('\n'),
     }).dst
