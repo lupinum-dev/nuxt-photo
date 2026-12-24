@@ -89,13 +89,62 @@ describe('Photo', () => {
     expect(figure.classList).toContain('np-photo')
     expect(figure.classList).toContain('consumer-photo')
     expect(figure.getAttribute('data-test-id')).toBe('photo-root')
-    expect(figure.getAttribute('aria-label')).toBe('Open the reviewed photo')
+    expect(figure.hasAttribute('aria-label')).toBe(false)
+    expect(figure.querySelector('button')!.getAttribute('aria-label')).toBe(
+      'Open the reviewed photo',
+    )
 
     figure.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     await flushUi()
 
     expect(onClick).toHaveBeenCalledOnce()
-    expect(document.body.querySelector('[role="dialog"]')).not.toBeNull()
+    expect(document.body.querySelector('dialog')).not.toBeNull()
+    mounted.unmount()
+  })
+
+  it('opens from a real button beside the caption and returns focus to it', async () => {
+    const mounted = await mountComponent(Photo, {
+      props: {
+        photo: makePhoto({ id: 'captioned', alt: 'A lake', caption: 'The lake at dawn' }),
+        lightbox: { transition: 'none' as const },
+      },
+    })
+    const figure = mounted.container.querySelector('figure')!
+    // A figure with a caption may not take the button role.
+    expect(figure.getAttribute('role')).toBeNull()
+    expect(figure.hasAttribute('tabindex')).toBe(false)
+    expect(figure.querySelector('figcaption')!.textContent!.trim()).toBe('The lake at dawn')
+
+    const button = figure.querySelector('button')!
+    expect(button.type).toBe('button')
+    expect(button.getAttribute('aria-label')).toBe('A lake')
+    button.click()
+    await flushUi()
+    const dialog = document.body.querySelector('dialog')!
+    expect(dialog).not.toBeNull()
+
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
+    await flushUi(12)
+    expect(document.body.querySelector('dialog')).toBeNull()
+    expect(document.activeElement).toBe(button)
+    mounted.unmount()
+  })
+
+  // Wrong behaviour caught: the listener stays on the figure, where `focus` and `blur` of the button never arrive.
+  it('gives focus listeners with modifiers to the button', async () => {
+    const calls: string[] = []
+    const mounted = await mountComponent(Photo, {
+      props: {
+        photo: makePhoto({ id: 'focus', alt: 'A lake' }),
+        lightbox: { transition: 'none' as const },
+        onFocusOnce: () => calls.push('focus'),
+        onBlurOnce: () => calls.push('blur'),
+      },
+    })
+    const button = mounted.container.querySelector('button')!
+    for (const type of ['focus', 'blur', 'focus', 'blur'])
+      button.dispatchEvent(new FocusEvent(type))
+    expect(calls).toEqual(['focus', 'blur'])
     mounted.unmount()
   })
 
@@ -124,7 +173,7 @@ describe('Photo', () => {
           photo: { id: 1, src: '/bad.jpg', width: 10, height: 10 },
         },
       }),
-    ).rejects.toThrow(/non-empty string id/)
+    ).rejects.toThrow(/field "id" must be a non-empty string/)
   })
 
   it('revalidates in-place mutations through the canonical normalizer', async () => {

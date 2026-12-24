@@ -1,6 +1,6 @@
 {
   "name": "@lupinum/nuxt-photo",
-  "version": "1.0.0-beta.8",
+  "version": "1.0.0",
   "description": "Photo galleries, lightboxes, and provider-aware image rendering for Nuxt.",
   "keywords": [
     "gallery",
@@ -34,6 +34,13 @@
       "types": "./dist/runtime/app.d.ts",
       "import": "./dist/runtime/app.js"
     },
+    "./primitives": {
+      "types": "./dist/runtime/primitives.d.ts",
+      "import": "./dist/runtime/primitives.js"
+    },
+    "./lightbox.css": {
+      "default": "./dist/runtime/lightbox.css"
+    },
     "./agent-docs": "./dist/agent/AGENTS.md"
   },
   "publishConfig": {
@@ -46,9 +53,9 @@
   },
   "dependencies": {
     "@lupinum/vue-photo": "workspace:*",
-    "@nuxt/kit": "4.5.2",
-    "@nuxt/schema": "4.5.2",
-    "h3": "1.15.11",
+    "@nuxt/kit": "^4.6.4",
+    "@nuxt/schema": "^4.6.4",
+    "h3": "^1.15.11",
     "image-size": "2.0.4"
   },
   "devDependencies": {
