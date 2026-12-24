@@ -1,5 +1,23 @@
 # @lupinum/vue-photo
 
+## 1.1.0
+
+### Patch Changes
+
+- [#131](https://github.com/lupinum-dev/nuxt-photo/pull/131) [`3e01429`](https://github.com/lupinum-dev/nuxt-photo/commit/3e0142947cda183eabc21ddd333471e1990f48c4) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix a `PhotoAlbum` that lost its layout after hydration and showed its photos in one column.
+  
+  The album named its generated CSS with `useId()`. Some apps give a component a different ID on the server than in the browser, for example a page rendered from Markdown. The CSS then no longer matched the album. The name now comes from the CSS itself, so it is the same on both sides. Albums with the same photos and layout share one name.
+
+- [#126](https://github.com/lupinum-dev/nuxt-photo/pull/126) [`98af901`](https://github.com/lupinum-dev/nuxt-photo/commit/98af9013503351768dac5ee68ba3feb1bb50d596) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix `createPhoto` options having no effect in the Vite dev server of a plain Vue app: the package now ships compiled JavaScript components instead of `.vue` files.
+  
+  Vite no longer needs `optimizeDeps: { exclude: ['@lupinum/vue-photo'] }`; you can delete that line. Public export names and stylesheet paths stay the same.
+  
+  Remove the internal entries `@lupinum/vue-photo/viewer-structure` and `@lupinum/vue-photo/viewer-themed`. Only `@lupinum/nuxt-photo` of the same version used them; it now generates the viewer host itself, so Nuxt apps change nothing. They were never public API: if your app imported one, import `@lupinum/vue-photo/viewer` and the stylesheet `@lupinum/vue-photo/styles/lightbox-structure.css` (plus `lightbox-theme.css` for the full look) instead.
+
+- [#134](https://github.com/lupinum-dev/nuxt-photo/pull/134) [`6141ad6`](https://github.com/lupinum-dev/nuxt-photo/commit/6141ad6755eab95a304f035bd6b494e7e4555610) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix keyboard and screen reader gaps in `Photo` and the lightbox.
+  
+  `ArrowUp` and `ArrowDown` pan a zoomed photo, as `ArrowLeft` and `ArrowRight` already did. A `Photo` that opens a lightbox now has a real button inside its figure instead of `role="button"` on the figure, so screen readers also read the caption. `aria-*` attributes, `tabindex` and focus listeners that you pass to `Photo` go to that button. Layout and class names stay the same, and the focus ring now shows inside the photo's edge. If your CSS styles `.np-photo:focus-visible`, use `.np-photo:has(:focus-visible)`.
+
 ## 1.0.0
 
 ### Major Changes
