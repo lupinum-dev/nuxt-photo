@@ -64,7 +64,9 @@ export default defineBuildConfig({
         configFile: false,
         root: packageRoot,
         logLevel: 'warn',
-        plugins: [vue()],
+        // Vue keeps template comments here, and a comment next to the root element turns the component
+        // into a fragment: production apps then drop the class and listeners set on it.
+        plugins: [vue({ template: { compilerOptions: { comments: false } } })],
         build: {
           outDir: 'dist',
           emptyOutDir: false,

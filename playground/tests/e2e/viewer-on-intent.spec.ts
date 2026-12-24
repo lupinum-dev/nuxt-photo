@@ -37,6 +37,13 @@ test.describe('viewer on intent', () => {
     await expect.poll(() => requests.length).toBe(1)
   })
 
+  test('the built lightbox keeps the class of its glow', async ({ page }) => {
+    await stubImageRequests(page)
+    await gotoPlayground(page, '/layouts?layout=masonry')
+    await page.locator('.np-album__item').first().click()
+    await expect(page.locator('[data-np-ambient]')).toHaveClass('np-lightbox__ambient')
+  })
+
   test('first click on a cold album opens the lightbox from the thumbnail', async ({ page }) => {
     await stubImageRequests(page)
     const requests = await watchViewerChunk(page, true)
