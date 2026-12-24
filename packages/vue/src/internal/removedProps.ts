@@ -15,8 +15,11 @@ const REMOVED = {
     targetRowHeight: `:layout="{ type: 'rows', targetRowHeight: 300 }"`,
   },
   PhotoCarousel: {
+    slideClass: `:ui="{ slide: '...' }"`,
     imgClass: `:ui="{ img: '...' }"`,
+    thumbClass: `:ui="{ thumb: '...' }"`,
     captionClass: `:ui="{ caption: '...' }"`,
+    controlsClass: `:ui="{ controls: '...' }"`,
   },
 }
 

@@ -67,7 +67,13 @@ it.each([
   [
     'PhotoCarousel',
     PhotoCarousel,
-    { 'img-class': `use :ui="{ img: '...' }"`, 'caption-class': `use :ui="{ caption: '...' }"` },
+    {
+      'slide-class': `use :ui="{ slide: '...' }"`,
+      'img-class': `use :ui="{ img: '...' }"`,
+      'thumb-class': `use :ui="{ thumb: '...' }"`,
+      'caption-class': `use :ui="{ caption: '...' }"`,
+      'controls-class': `use :ui="{ controls: '...' }"`,
+    },
   ],
 ] as const)('warns once for each removed prop of %s', async (name, component, removed) => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
