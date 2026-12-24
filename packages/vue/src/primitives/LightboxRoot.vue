@@ -85,7 +85,12 @@ function handleKeydownCapture(event: KeyboardEvent) {
 }
 
 function focusableTrigger(element: HTMLElement | null) {
-  return element?.closest<HTMLElement>('button, a[href], [tabindex]:not([tabindex="-1"])') ?? null
+  return (
+    // `Photo` marks its figure, and the button is inside.
+    element?.querySelector<HTMLElement>(':scope > [data-np-photo-button]') ??
+    element?.closest<HTMLElement>('button, a[href], [tabindex]:not([tabindex="-1"])') ??
+    null
+  )
 }
 
 watch(

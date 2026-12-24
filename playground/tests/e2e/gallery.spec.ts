@@ -187,10 +187,24 @@ test('lightbox motion exposes one deterministic WAAPI timeline', async ({ page }
 
 test('responsive-image handoff preserves full luminance', async ({ page }) => {
   await stubImageRequests(page)
+  // The handoff lasts 100 ms, less than a slow runner may take to look. Its clock stands still
+  // from the start, so it stays there until this test moves it.
+  await page.addInitScript(() => {
+    // oxlint-disable-next-line typescript/unbound-method -- called on the element below
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function (keyframes, options) {
+      const animation = animate.call(this, keyframes, options)
+      if (
+        this.hasAttribute('data-np-transition-image') &&
+        Number(animation.effect!.getTiming().duration) === 100
+      )
+        animation.playbackRate = 0
+      return animation
+    }
+  })
   await gotoPlayground(page)
 
   await page.locator('.np-album__item').first().click()
-  // Capture the short handoff atomically so it cannot finish between browser calls.
   await page.waitForFunction(() => {
     const animation = document.getAnimations().find((animation) => {
       const effect = animation.effect as KeyframeEffect
