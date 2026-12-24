@@ -70,7 +70,9 @@ describe('PhotoGroup registration', () => {
       )
       childProps.lightbox = false
       await flushUi()
-      expect(mounted.container.querySelector(selector)?.getAttribute('role')).toBe('button')
+      expect(
+        mounted.container.querySelector(`${selector}[role="button"], ${selector} > button`),
+      ).not.toBeNull()
       expect(
         warn.mock.calls.filter(([message]) =>
           String(message).includes(`${name} ignores its lightbox option because PhotoGroup owns`),
@@ -122,8 +124,8 @@ describe('PhotoGroup registration', () => {
     props.photos = [first]
     await flushUi()
     const figures = mounted.container.querySelectorAll('figure')
-    expect(figures[0]?.getAttribute('role')).toBe('button')
-    expect(figures[1]?.getAttribute('role')).toBeNull()
+    expect(figures[0]?.querySelector('button')).not.toBeNull()
+    expect(figures[1]?.querySelector('button')).toBeNull()
 
     figures[0]?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     await flushUi()
@@ -133,7 +135,7 @@ describe('PhotoGroup registration', () => {
 
     props.photos = [first, second]
     await flushUi()
-    expect(figures[1]?.getAttribute('role')).toBe('button')
+    expect(figures[1]?.querySelector('button')).not.toBeNull()
 
     mounted.unmount()
   })
