@@ -1,5 +1,15 @@
 # @lupinum/nuxt-photo
 
+## 1.1.1
+
+### Patch Changes
+
+- [#138](https://github.com/lupinum-dev/nuxt-photo/pull/138) [`2c4c62d`](https://github.com/lupinum-dev/nuxt-photo/commit/2c4c62dd99621eceb6adb5fa67f328854f114968) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix the glow behind the lightbox photo missing its `np-lightbox__ambient` class, and so its styles, in production builds since 1.1.0. Attributes set on `LightboxAmbient` apply again.
+
+- [#138](https://github.com/lupinum-dev/nuxt-photo/pull/138) [`2c4c62d`](https://github.com/lupinum-dev/nuxt-photo/commit/2c4c62dd99621eceb6adb5fa67f328854f114968) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix the first opened photo staying invisible when `lightbox.component` is an async component. The gallery now waits until the component has loaded before it opens the photo. An `open()` that still waits ends when the gallery unmounts.
+- Updated dependencies [[`2c4c62d`](https://github.com/lupinum-dev/nuxt-photo/commit/2c4c62dd99621eceb6adb5fa67f328854f114968), [`2c4c62d`](https://github.com/lupinum-dev/nuxt-photo/commit/2c4c62dd99621eceb6adb5fa67f328854f114968)]:
+  - @lupinum/vue-photo@1.1.1
+
 ## 1.1.0
 
 ### Minor Changes
