@@ -119,7 +119,12 @@ export function usePhotoGroup<TMeta extends object>(options: PhotoGroupOptions<T
     if (viewer.value) return Promise.resolve(viewer.value)
     ready ??= new Promise<Ready>((resolve, reject) => {
       settle = { resolve, reject }
-      loadViewer().catch(reject)
+      loadViewer().catch((error: unknown) => {
+        // Start over on the next open: a failed async component stays empty until it mounts again.
+        ready = null
+        viewerMounted.value = false
+        reject(error)
+      })
     })
     viewerMounted.value = true
     return ready

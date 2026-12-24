@@ -26,7 +26,7 @@ afterEach(() => {
 
 // Catches an app lightbox that replaces a gallery's own one, and a first open that finds nothing to
 // show when the app still wraps its component in defineAsyncComponent.
-it.each<[string, Component, Component | undefined, string]>([
+it.each<[string, Component, Component | undefined, string | undefined]>([
   ['the app lightbox', named('app'), undefined, 'app'],
   [
     'an app lightbox behind an async wrapper',
@@ -35,6 +35,13 @@ it.each<[string, Component, Component | undefined, string]>([
     'wrapped',
   ],
   ["the gallery's own lightbox", named('app'), named('gallery'), 'gallery'],
+  // Without a fallback the page is locked behind a lightbox with nothing in it.
+  [
+    'the built-in lightbox when the wrapped component cannot load',
+    defineAsyncComponent(() => Promise.reject(new Error('Offline'))),
+    undefined,
+    undefined,
+  ],
 ])('opens the first photo in %s', async (_case, appComponent, component, expected) => {
   app.component = appComponent
   const album = ref<GalleryHandle | null>(null)
@@ -47,6 +54,8 @@ it.each<[string, Component, Component | undefined, string]>([
         lightbox: { component, transition: 'none' },
       }),
   })
+  const errors: unknown[] = []
+  vueApp.config.errorHandler = (error) => errors.push(error)
   vueApp.mount(host)
   await flushUi()
 
@@ -60,5 +69,33 @@ it.each<[string, Component, Component | undefined, string]>([
   const lightbox = document.body.querySelector<HTMLElement>('.np-lightbox')
   expect(lightbox?.dataset.lightbox).toBe(expected)
   expect(lightbox?.querySelector<HTMLElement>('.np-lightbox__backdrop')?.style.opacity).toBe('1')
+  expect(errors).toHaveLength(expected ? 0 : 1)
+  vueApp.unmount()
+})
+
+// Catches a gallery that stays dead after one failed download of the viewer.
+it('loads the viewer again on the next open after a failed download', async () => {
+  app.component = null
+  const viewer = await import('@lupinum/vue-photo/viewer')
+  vi.resetModules()
+  let online = false
+  vi.doMock('@lupinum/vue-photo/viewer', () => {
+    if (!online) throw new Error('Offline')
+    return viewer
+  })
+  const { default: FreshAlbum } = await import('../src/components/PhotoAlbum.vue')
+  const album = ref<GalleryHandle | null>(null)
+  const vueApp = createApp({
+    render: () => h(FreshAlbum, { ref: album, photos: [makePhoto({ id: 'first' })] }),
+  })
+  vueApp.config.errorHandler = () => {}
+  vueApp.mount(document.body.appendChild(document.createElement('div')))
+  await flushUi()
+
+  await expect(album.value!.open(0)).rejects.toThrow()
+  expect(album.value!.isOpen).toBe(false)
+  online = true
+  void album.value!.open(0)
+  await vi.waitFor(() => expect(album.value!.isOpen).toBe(true))
   vueApp.unmount()
 })

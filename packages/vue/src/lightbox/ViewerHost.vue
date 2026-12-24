@@ -1,13 +1,13 @@
 <template>
   <!-- A replacement component may load later (defineAsyncComponent): opening before it is there
        would find nothing to show, and the lightbox would stay invisible. -->
-  <Suspense @resolve="bridge.attach(viewer)">
-    <component :is="bridge.component ?? appComponent ?? Lightbox" />
+  <Suspense @resolve="attach">
+    <component :is="failed ? Lightbox : (bridge.component ?? appComponent ?? Lightbox)" />
   </Suspense>
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, type Component } from 'vue'
+import { onBeforeUnmount, onErrorCaptured, ref, type Component } from 'vue'
 import { provideLightbox } from '../composables/provideLightbox'
 import Lightbox from '../components/Lightbox.vue'
 import type { ViewerBridge } from '../gallery/viewer'
@@ -26,4 +26,17 @@ const viewer = provideLightbox(bridge.photos, undefined, {
   gallery: bridge.gallery,
 })
 onBeforeUnmount(() => bridge.attach(null))
+
+// A replacement that cannot load (offline, or its file is gone after a deployment) would leave an
+// open lightbox with nothing in it and a page that cannot scroll. The built-in one takes over;
+// the error still reaches the app's error handler.
+const failed = ref(false)
+let attached = false
+onErrorCaptured(() => {
+  if (!attached) failed.value = true
+})
+function attach() {
+  attached = true
+  bridge.attach(viewer)
+}
 </script>
