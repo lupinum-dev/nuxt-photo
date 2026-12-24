@@ -1,9 +1,20 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
-import { computed, createApp, defineComponent, h, nextTick, provide, ref } from 'vue'
+import {
+  computed,
+  createApp,
+  defineAsyncComponent,
+  defineComponent,
+  h,
+  nextTick,
+  provide,
+  ref,
+  type Component,
+} from 'vue'
 import { makePhoto } from '@test-fixtures/photos'
 import { computeFramePlan } from '../src/core/index'
+import Lightbox from '../src/components/Lightbox.vue'
 import PhotoAlbum from '../src/components/PhotoAlbum.vue'
 import PhotoGroup from '../src/components/PhotoGroup.vue'
 import type { GalleryHandle } from '../src/gallery/runtime'
@@ -63,6 +74,66 @@ describe('collection lightbox handles', () => {
     await opening
     await expect(album.value!.open(99)).rejects.toThrow('[nuxt-photo] No photo found at index 99')
     app.unmount()
+    host.remove()
+  })
+
+  it('shows the first photo of a lightbox component that loads later', async () => {
+    let load!: (component: Component) => void
+    const component = defineAsyncComponent(
+      () => new Promise<Component>((resolve) => (load = resolve)),
+    )
+    const album = ref<GalleryHandle | null>(null)
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const app = createApp({
+      render: () =>
+        h(PhotoAlbum, {
+          ref: album,
+          photos: [makePhoto({ id: 'late' })],
+          lightbox: { component, transition: 'none' },
+        }),
+    })
+    app.mount(host)
+    await flushUi()
+
+    const opening = album.value!.open(0)
+    await flushUi()
+    load(Lightbox)
+    await flushUi()
+    document.body
+      .querySelectorAll('.np-lightbox img')
+      .forEach((image) => image.dispatchEvent(new Event('load')))
+    await opening
+
+    const backdrop = document.body.querySelector<HTMLElement>('.np-lightbox__backdrop')
+    expect(backdrop?.style.opacity).toBe('1')
+    app.unmount()
+    host.remove()
+  })
+
+  it('ends a pending open when the gallery unmounts before its lightbox has loaded', async () => {
+    const component = defineAsyncComponent(() => new Promise<Component>(() => {}))
+    const album = ref<GalleryHandle | null>(null)
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const app = createApp({
+      render: () =>
+        h(PhotoAlbum, {
+          ref: album,
+          photos: [makePhoto({ id: 'gone' })],
+          lightbox: { component, transition: 'none' },
+        }),
+    })
+    app.mount(host)
+    await flushUi()
+
+    const ended = vi.fn()
+    void album.value!.open(0).then(ended)
+    await flushUi()
+    expect(ended).not.toHaveBeenCalled()
+    app.unmount()
+    await flushUi()
+    expect(ended).toHaveBeenCalledOnce()
     host.remove()
   })
 

@@ -4,6 +4,7 @@ import {
   defineComponent,
   h,
   inject,
+  onBeforeUnmount,
   provide,
   ref,
   shallowRef,
@@ -96,8 +97,10 @@ export function usePhotoGroup<TMeta extends object>(options: PhotoGroupOptions<T
 
   const viewerMounted = ref(linkedIndex >= 0)
   const viewer = shallowRef<ProvidedLightbox<object> | null>(null)
-  let ready: Promise<ProvidedLightbox<object>> | null = null
-  let settle: { resolve(v: ProvidedLightbox<object>): void; reject(e: unknown): void } | null = null
+  // Null when the group unmounts before its viewer could open photos.
+  type Ready = ProvidedLightbox<object> | null
+  let ready: Promise<Ready> | null = null
+  let settle: { resolve(viewer: Ready): void; reject(error: unknown): void } | null = null
   const bridge: ViewerBridge = {
     photos,
     gallery,
@@ -112,15 +115,16 @@ export function usePhotoGroup<TMeta extends object>(options: PhotoGroupOptions<T
   }
 
   /** Mount the viewer and wait until it can open photos. */
-  function mountViewer() {
+  function mountViewer(): Promise<Ready> {
     if (viewer.value) return Promise.resolve(viewer.value)
-    ready ??= new Promise((resolve, reject) => {
+    ready ??= new Promise<Ready>((resolve, reject) => {
       settle = { resolve, reject }
       loadViewer().catch(reject)
     })
     viewerMounted.value = true
     return ready
   }
+  onBeforeUnmount(() => settle?.resolve(null))
   if (enabled) useViewerIntent(options.root, () => void loadViewer())
 
   const Viewer = defineComponent({
@@ -166,7 +170,7 @@ export function usePhotoGroup<TMeta extends object>(options: PhotoGroupOptions<T
     if (!enabled) return
     const own = ++request
     const lightbox = await mountViewer()
-    if (own === request) await lightbox.activate(id, source)
+    if (lightbox && own === request) await lightbox.activate(id, source)
   }
 
   async function close() {

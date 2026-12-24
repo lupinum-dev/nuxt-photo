@@ -1,9 +1,13 @@
 <template>
-  <component :is="bridge.component ?? Lightbox" />
+  <!-- A replacement component may load later (defineAsyncComponent): opening before it is there
+       would find nothing to show, and the lightbox would stay invisible. -->
+  <Suspense @resolve="bridge.attach(viewer)">
+    <component :is="bridge.component ?? Lightbox" />
+  </Suspense>
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted } from 'vue'
+import { onBeforeUnmount } from 'vue'
 import { provideLightbox } from '../composables/provideLightbox'
 import Lightbox from '../components/Lightbox.vue'
 import type { ViewerBridge } from '../gallery/viewer'
@@ -17,6 +21,5 @@ const viewer = provideLightbox(bridge.photos, undefined, {
   thumbnailFor: bridge.thumbnailFor,
   gallery: bridge.gallery,
 })
-onMounted(() => bridge.attach(viewer))
 onBeforeUnmount(() => bridge.attach(null))
 </script>
