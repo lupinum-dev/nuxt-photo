@@ -320,3 +320,11 @@
   without it the dev server loads the package with Node, which renders the default viewer
   host of a deep link without its lightbox CSS. Sizes did not change. `scripts/lib/vite-dev-modules.mjs` fails a packed consumer whose dev server loads
   package files beside the pre-bundle.
+- **D39 (2026-12-24): The Nuxt module removes the viewer from Nuxt's prefetch hints.** Nuxt
+  writes `<link rel="prefetch">` for the lazy imports of every rendered component, so a page
+  with a photo can download the viewer (about 50 kB) at once, also with save-data on.
+  `vue-bundle-renderer` skips the hint in an import cycle when the viewer's file name sorts
+  before the other chunks: true for the `.vue` host in an app with an `app/` folder, false for
+  an app with its pages in the project root and for the generated host of D38. A
+  `build:manifest` hook drops the viewer from `dynamicImports` instead of relying on that; the
+  components load it on intent or when the browser is idle.

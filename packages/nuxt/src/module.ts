@@ -63,6 +63,12 @@ function registerPrimitives(options: NuxtPhotoOptions) {
   return typeof options.components === 'object' && !!options.components.primitives
 }
 
+/**
+ * The lazy viewer in the client manifest: the generated host, whose virtual id has encoded slashes,
+ * or the package's own host with `css: 'none'`.
+ */
+const VIEWER_HOST = /(?:nuxt-photo(?:%2F|\/)viewer-host\.vue|\/lightbox\/ViewerHost\.mjs)$/i
+
 export default defineNuxtModule<NuxtPhotoOptions>({
   meta: {
     name: '@lupinum/nuxt-photo',
@@ -146,6 +152,14 @@ export default defineNuxtModule<NuxtPhotoOptions>({
           ].join('\n'),
       }).dst
     }
+    // Nuxt writes a prefetch hint for every lazy chunk, so each page with a photo would download
+    // the viewer at once, also when the visitor saves data. The components load it on intent.
+    nuxt.hook('build:manifest', (manifest) => {
+      for (const chunk of Object.values(manifest)) {
+        chunk.dynamicImports = chunk.dynamicImports?.filter((id) => !VIEWER_HOST.test(id))
+      }
+    })
+
     addTemplate({
       filename: 'nuxt-photo-options.mjs',
       getContents: () => {
