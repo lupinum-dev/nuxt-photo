@@ -291,6 +291,84 @@ test.describe('touch gestures', () => {
   })
 })
 
+/** The demo captions are short; give every mounted one a text of this length. */
+async function setCaptionText(page: Page, text: string) {
+  await page.locator('.np-lightbox__label').evaluateAll((labels, text) => {
+    for (const label of labels) label.innerHTML = `<p>${text}</p>`
+  }, text)
+}
+
+test.describe('touch gestures: caption', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
+
+  test('a finger scrolls a long caption, and a swipe down on a short one closes', async ({
+    page,
+  }) => {
+    await stubImageRequests(page)
+    await gotoPlayground(page)
+    await page.locator('.np-album__item').nth(1).click()
+    const caption = page.locator('[data-np-active] .np-lightbox__caption')
+    await expect(caption).toHaveCSS('opacity', '1')
+    // While the viewer opens, it ignores a drag. Its buttons work once it is open.
+    await expect(page.getByRole('button', { name: 'Next' })).toBeEnabled()
+    const cdp = await page.context().newCDPSession(page)
+    const swipe = async (distance: number) => {
+      const box = (await caption.boundingBox())!
+      const x = box.x + box.width / 2
+      const y = box.y + 20
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+      for (let step = 1; step <= 10; step += 1) {
+        await cdp.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: [{ x, y: y + (distance * step) / 10 }],
+        })
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    }
+
+    await setCaptionText(page, 'A long story about this photo. '.repeat(60))
+    await expect(caption).toHaveCSS('touch-action', 'pan-y')
+    await swipe(-100)
+    await expect.poll(() => caption.evaluate((el) => el.scrollTop)).toBeGreaterThan(20)
+    await expect(page.getByRole('dialog')).toBeVisible()
+
+    await setCaptionText(page, 'Short.')
+    await expect(caption).toHaveCSS('touch-action', 'none')
+    await swipe(250)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  })
+})
+
+test('Tab reaches a long caption, and never one of a photo off the screen', async ({ page }) => {
+  await stubImageRequests(page)
+  await gotoPlayground(page)
+  await page.locator('.np-album__item').nth(1).click()
+  const caption = page.locator('[data-np-active] .np-lightbox__caption')
+  await expect(caption).toHaveCSS('opacity', '1')
+  await expect(page.locator('.np-lightbox__caption')).toHaveCount(3)
+  // A link in each caption: only the one of the open photo takes part in the Tab order.
+  await page.locator('.np-lightbox__caption').evaluateAll((captions) => {
+    for (const element of captions) element.insertAdjacentHTML('beforeend', '<a href="#x">More</a>')
+  })
+  await expect(page.getByRole('link', { name: 'More' })).toHaveCount(1)
+  // The box keeps its size while the text grows.
+  await setCaptionText(page, 'Short.')
+  await caption.evaluate((el) => el.style.setProperty('height', '90px'))
+  await expect(caption).not.toHaveAttribute('tabindex')
+  await setCaptionText(page, 'A long story about this photo. '.repeat(60))
+  await expect(caption).toHaveAttribute('tabindex', '0')
+
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).focus()
+  await page.keyboard.press('Tab')
+  await expect(caption).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect.poll(() => caption.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
+  await page.keyboard.press('Tab')
+  await expect(page.locator('[data-np-active]').getByRole('link', { name: 'More' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  expect(await page.evaluate(() => document.activeElement?.closest('[data-np-slide]'))).toBeNull()
+})
+
 for (const candidates of ['default', 'unfocusable candidates']) {
   test(
     'lightbox keeps keyboard focus inside the dialog @focus-trap: ' + candidates,
