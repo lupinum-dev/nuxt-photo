@@ -83,16 +83,13 @@ export function usePhotoGroup<TMeta extends object>(options: PhotoGroupOptions<T
 
   // A page that opens with one of this group's photos renders the viewer on the server, so
   // the open lightbox is in the HTML; the identity store selects the photo before render.
-  const linkedIndex = enabled
-    ? photos.value.findIndex(
-        (photo) =>
-          photo.id ===
-          initialPhotoId(
-            typeof window === 'undefined' ? config.value.initialUrl : window.location.href,
-            config.value.lightbox.deepLink,
-          ),
+  const linkedId = enabled
+    ? initialPhotoId(
+        typeof window === 'undefined' ? config.value.initialUrl : window.location.href,
+        config.value.lightbox.deepLink,
       )
-    : -1
+    : null
+  const linkedIndex = photos.value.findIndex((photo) => photo.id === linkedId)
   if (linkedIndex >= 0) gallery.requestIndex(linkedIndex)
 
   const viewerMounted = ref(linkedIndex >= 0)

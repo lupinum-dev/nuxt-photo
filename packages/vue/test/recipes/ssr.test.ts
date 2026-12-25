@@ -5,6 +5,7 @@ import { renderToString } from '@vue/server-renderer'
 import { describe, expect, it } from 'vite-plus/test'
 import { makePhoto } from '@test-fixtures/photos'
 import { computeFramePlan, responsive } from '../../src/core/index'
+import { installPhotoConfig } from '../../src/config/install'
 import PhotoAlbum from '../../src/components/PhotoAlbum.vue'
 import Photo from '../../src/components/Photo.vue'
 import PhotoGroup from '../../src/components/PhotoGroup.vue'
@@ -172,6 +173,24 @@ describe('SSR', () => {
     expect(html).toContain('role="button"')
     expect(html).not.toContain('teleport start')
     expect(html).not.toContain('<dialog')
+  })
+
+  it.each([
+    ['/trips?photo=ssr-2#ssr-3', true],
+    ['/trips#a?photo=ssr-2', false],
+    // Not valid URLs, but valid request paths: a visitor must not get an error page.
+    ['//?photo=ssr-2', true],
+    ['//', false],
+  ])('reads the open photo of a deep link from %s', async (initialUrl, open) => {
+    const app = createSSRApp({
+      render: () => h(PhotoAlbum, { photos, lightbox: { deepLink: true } }),
+    })
+    installPhotoConfig(app, {}, undefined, undefined, { initialUrl, teleportTarget: '#teleports' })
+    const context: { teleports?: Record<string, string> } = {}
+
+    await renderToString(app, context)
+
+    expect(context.teleports?.['#teleports']?.includes('<dialog') ?? false).toBe(open)
   })
 
   it('PhotoGroup omits its closed shared-lightbox portal during SSR', async () => {
