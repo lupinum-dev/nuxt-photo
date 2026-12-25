@@ -66,7 +66,10 @@ The default `css: 'structure'` option includes layout CSS only. Use `css: 'all'`
 
 ## Quick start
 
+Put two images in `public/photos` and write their real pixel sizes. In a new project, `app/app.vue` must render `<NuxtPage />`.
+
 ```vue
+<!-- app/pages/gallery.vue -->
 <script setup lang="ts">
 import type { PhotoItem } from '@lupinum/nuxt-photo/app'
 
