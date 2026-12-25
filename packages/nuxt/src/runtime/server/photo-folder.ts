@@ -10,11 +10,16 @@ export default defineEventHandler((event) => {
   const folder = getQuery(event).folder
   if (typeof folder !== 'string') return []
   const prefix = '/' + trimFolderSlashes(folder) + '/'
+  const ids = new Set<string>()
   return Object.entries(manifest)
     .filter(([src]) => src.startsWith(prefix) && !src.slice(prefix.length).includes('/'))
-    .map(([src, image]) => ({
-      ...image,
-      src: baseURL + src,
-      id: src.slice(1).replace(/\.[^/.]+$/, ''),
-    }))
+    .map(([src, image]) => {
+      const path = src.slice(1)
+      const name = path.replace(/\.[^/.]+$/, '')
+      // The second of `lake.jpg` and `lake.webp` keeps its extension: photo ids are unique.
+      const id = ids.has(name) ? path : name
+      ids.add(id)
+      // A file name can hold characters that end the path of a URL.
+      return { ...image, src: baseURL + src.replace(/[%?#]/g, encodeURIComponent), id }
+    })
 })
