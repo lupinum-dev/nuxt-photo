@@ -309,6 +309,8 @@ test.describe('touch gestures: caption', () => {
     await page.locator('.np-album__item').nth(1).click()
     const caption = page.locator('[data-np-active] .np-lightbox__caption')
     await expect(caption).toHaveCSS('opacity', '1')
+    // While the viewer opens, it ignores a drag. Its buttons work once it is open.
+    await expect(page.getByRole('button', { name: 'Next' })).toBeEnabled()
     const cdp = await page.context().newCDPSession(page)
     const swipe = async (distance: number) => {
       const box = (await caption.boundingBox())!
@@ -332,10 +334,6 @@ test.describe('touch gestures: caption', () => {
 
     await setCaptionText(page, 'Short.')
     await expect(caption).toHaveCSS('touch-action', 'none')
-    // The browser applies a new touch-action to touches only after it has painted.
-    await page.evaluate(
-      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
-    )
     await swipe(250)
     await expect(page.getByRole('dialog')).toHaveCount(0)
   })
