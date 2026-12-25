@@ -9,55 +9,27 @@ engineStrict: true
 saveExact: true
 
 catalog:
-  nuxt: 4.5.2
-  rolldown: 1.2.12
+  nuxt: 4.7.1
+  rolldown: 1.6.0
   typescript: 5.9.3
-  vite: npm:@voidzero-dev/vite-plus-core@0.3.3
-  vite-plus: 0.3.3
-  vitest: 5.0.3
-  vue: 3.5.43
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
+  vite-plus: 1.12.0
+  vitest: 5.1.2
+  vue: 3.5.48
   vue-tsc: 3.3.12
 
 overrides:
   # Image 2.1's Node IPX adapter hangs internal fetches during docs prerendering.
   '@nuxt/image': 2.0.0
-  # Security floors for transitive build and documentation dependencies.
-  # Remove an override after every parent resolves a patched version. Review after 2026-11-01.
-  '@hono/node-server': 1.19.17
-  seroval: 1.6.8
-  source-map-js: 1.2.2
-  postcss-selector-parser: 7.1.6
-  # Keep vite-plus's bundled Vitest browser packages on the same release as vitest.
-  '@vitest/browser': 5.0.3
-  '@vitest/browser-preview': 5.0.3
-  '@vitest/mocker': 5.0.3
-  'brace-expansion@>=2.0.0 <3.0.0': 2.1.7
-  'brace-expansion@>=4.0.0 <5.0.12': 5.0.12
-  browserslist: 4.29.6
-  devalue: 5.9.4
-  esbuild: 0.28.2
-  fast-uri: 3.1.9
-  'fflate@>=0.7.0 <0.7.5': 0.8.3
-  'qs@>=2.2.5 <6.16.0': 6.16.0
-  hono: 4.13.13
-  ip-address: 10.7.3
-  js-yaml: 4.3.2
-  'read-yaml-file>js-yaml': 3.15.2
+  # Security floor: @vercel/nft (through nitropack) still pins tar 7. Remove when it requires tar >=8.0.2.
+  tar: 8.1.12
+  # Remove when ipx (through @nuxt/image) accepts sharp 0.35.5 or newer.
+  sharp: 0.35.5
   # module-builder's mkdist peer still requires transformer 0.1.
   # Keep the compatible transformer until mkdist supports 0.2.
   '@nuxt/module-builder>vue-sfc-transformer': 0.1.17
-  # @dxup/nuxt 0.5.13 requires a newer Nuxt Kit than the docs' Nuxt 4.6.1. Remove with that Nuxt version.
-  'nuxt@4.6.1>@dxup/nuxt': 0.5.12
-  launch-editor: 2.14.1
-  nanoid: 3.3.19
-  postcss: 8.5.28
-  tar: 7.5.22
-  sharp: 0.35.5
-  svgo: 4.1.0
-  undici: 7.30.0
   vite: 'catalog:'
   vitest: 'catalog:'
-  ws: 8.22.0
 
 autoInstallPeers: false
 enableGlobalVirtualStore: false

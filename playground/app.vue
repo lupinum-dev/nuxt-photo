@@ -38,12 +38,7 @@ body {
   margin: 0;
   background: #1a1816;
   font-family:
-    'Source Sans 3',
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
+    'Source Sans 3', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   color: #ede8e3;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;

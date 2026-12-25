@@ -95,27 +95,19 @@ function reset() {
         </label>
       </fieldset>
       <label class="docs-control docs-control--stacked">
-        <span
-          >Spacing <output>{{ spacing }}px</output></span
-        >
+        <span>Spacing <output>{{ spacing }}px</output></span>
         <input v-model.number="spacing" type="range" min="0" max="24" />
       </label>
       <label v-if="layout === 'rows'" class="docs-control docs-control--stacked">
-        <span
-          >Target row height <output>{{ rowHeight }}px</output></span
-        >
+        <span>Target row height <output>{{ rowHeight }}px</output></span>
         <input v-model.number="rowHeight" type="range" min="120" max="360" step="10" />
       </label>
       <label v-else-if="usesColumns" class="docs-control docs-control--stacked">
-        <span
-          >Columns <output>{{ columns }}</output></span
-        >
+        <span>Columns <output>{{ columns }}</output></span>
         <input v-model.number="columns" type="range" min="1" max="6" />
       </label>
       <label v-else-if="layout === 'mosaic'" class="docs-control docs-control--stacked">
-        <span
-          >Photos in the frame <output>{{ max }}</output></span
-        >
+        <span>Photos in the frame <output>{{ max }}</output></span>
         <input v-model.number="max" type="range" min="1" max="9" />
       </label>
       <label class="docs-control">
@@ -124,9 +116,7 @@ function reset() {
       </label>
     </template>
     <template #code>
-      <CodeBlock
-        ><code>{{ code }}</code></CodeBlock
-      >
+      <CodeBlock><code>{{ code }}</code></CodeBlock>
     </template>
   </InteractiveExample>
 </template>
