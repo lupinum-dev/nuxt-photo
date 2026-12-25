@@ -119,3 +119,27 @@ it('loads the viewer again on the next open after a failed download', async () =
   await vi.waitFor(() => expect(album.value!.isOpen).toBe(true))
   vueApp.unmount()
 })
+
+// Catches a photo with a broken address that stops the lightbox's tools with an error.
+it('shows the tools for a photo whose src is not a URL', async () => {
+  app.component = null
+  const album = ref<GalleryHandle | null>(null)
+  const errorHandler = vi.fn()
+  const vueApp = createApp({
+    render: () =>
+      h(PhotoAlbum, {
+        ref: album,
+        photos: [makePhoto({ id: 'broken', src: 'http://[' })],
+        lightbox: { transition: 'none', tools: ['download'] },
+      }),
+  })
+  vueApp.config.errorHandler = errorHandler
+  vueApp.mount(document.body.appendChild(document.createElement('div')))
+  await flushUi()
+  void album.value!.open(0)
+  await flushUi()
+
+  expect(document.body.querySelector('.np-lightbox a[download]')).not.toBeNull()
+  expect(errorHandler).not.toHaveBeenCalled()
+  vueApp.unmount()
+})

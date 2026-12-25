@@ -70,12 +70,15 @@ const fullscreenSupported = computed(
     typeof document.exitFullscreen === 'function' &&
     document.fullscreenEnabled !== false,
 )
-const crossOrigin = computed(
-  () =>
-    ready.value &&
-    photo.value &&
-    new URL(photo.value.src, location.href).origin !== location.origin,
-)
+const crossOrigin = computed(() => {
+  if (!ready.value || !photo.value) return false
+  try {
+    return new URL(photo.value.src, location.href).origin !== location.origin
+  } catch {
+    // Not a URL: the photo shows its load error, and the button leads nowhere.
+    return false
+  }
+})
 function syncFullscreen() {
   fullscreen.value = document.fullscreenElement === ctx.rootRef.value
 }
