@@ -4,7 +4,9 @@ import { afterEach, beforeEach, expect, it, vi } from 'vite-plus/test'
 import { createApp, defineAsyncComponent, defineComponent, h, ref, type Component } from 'vue'
 import { makePhoto } from '@test-fixtures/photos'
 import Lightbox from '../src/components/Lightbox.vue'
+import Photo from '../src/components/Photo.vue'
 import PhotoAlbum from '../src/components/PhotoAlbum.vue'
+import PhotoGroup from '../src/components/PhotoGroup.vue'
 import ViewerHost from '../src/lightbox/ViewerHost.vue'
 import type { GalleryHandle } from '../src/gallery/runtime'
 import { flushUi, installBrowserStubs } from './support/runtime'
@@ -208,16 +210,55 @@ it('shows the message only with the photo that cannot load', async () => {
   expect(box.querySelector<HTMLElement>('.np-lightbox__media')!.style.opacity).toBe('1')
   expect(box.querySelector('.np-lightbox__fallback')).not.toBeNull()
 
+  // The message belongs to its photo: it goes and comes back before the browser reports an image.
   active.value = 'good'
   await flushUi()
+  expect(box.querySelector('.np-lightbox__fallback')).toBeNull()
   slideImage().dispatchEvent(new Event('load'))
   await flushUi()
   expect(box.querySelector('.np-lightbox__fallback')).toBeNull()
 
   active.value = 'broken'
   await flushUi()
-  slideImage().dispatchEvent(new Event('error'))
-  await flushUi()
   expect(box.querySelector('.np-lightbox__fallback')).not.toBeNull()
+  vueApp.unmount()
+})
+
+// Catches a slide with own content, such as a video, that opens with "could not be loaded" because
+// the photo it shows while it is off the screen has failed.
+it('shows no image message over a slide with its own content', async () => {
+  app.component = null
+  const group = ref<GalleryHandle | null>(null)
+  const active = ref<string | undefined>()
+  const photos = ['photo', 'video'].map((id) => makePhoto({ id }))
+  const vueApp = createApp({
+    render: () =>
+      h(
+        PhotoGroup,
+        { ref: group, photos, active: active.value, lightbox: { transition: 'none' } },
+        {
+          default: () => [
+            h(Photo, { photo: photos[0]! }),
+            h(Photo, { photo: photos[1]! }, { slide: () => h('video') }),
+          ],
+        },
+      ),
+  })
+  vueApp.mount(document.body.appendChild(document.createElement('div')))
+  await flushUi()
+  const opening = group.value!.open(0)
+  await flushUi()
+  const box = document.body.querySelector('.np-lightbox')!
+  box.querySelector('[data-np-active] [data-np-slide-img]')!.dispatchEvent(new Event('load'))
+  await opening
+  await flushUi()
+  box
+    .querySelector('[data-np-slide]:not([data-np-active]) [data-np-slide-img]')!
+    .dispatchEvent(new Event('error'))
+  active.value = 'video'
+  await flushUi()
+
+  expect(box.querySelector('[data-np-active] video')).not.toBeNull()
+  expect(box.querySelector('.np-lightbox__fallback')).toBeNull()
   vueApp.unmount()
 })

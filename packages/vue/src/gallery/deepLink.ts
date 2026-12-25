@@ -9,6 +9,6 @@ export function photoParam(option: LightboxOptions['deepLink']) {
 export function initialPhotoId(url: string | undefined, option: LightboxOptions['deepLink']) {
   const param = photoParam(option)
   // Only the query is read: a visitor can request a path such as `//`, which is not a valid URL.
-  const query = url && /^[^?#]*\?([^#]*)/.exec(url)?.[1]
+  const query = url && /^[^?#]*(\?[^#]*)/.exec(url)?.[1]
   return query && param ? new URLSearchParams(query).get(param) : null
 }

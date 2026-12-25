@@ -180,6 +180,7 @@ describe('SSR', () => {
     ['/trips#a?photo=ssr-2', false],
     // Not valid URLs, but valid request paths: a visitor must not get an error page.
     ['//?photo=ssr-2', true],
+    ['/trips??photo=ssr-2', false],
     ['//', false],
   ])('reads the open photo of a deep link from %s', async (initialUrl, open) => {
     const app = createSSRApp({

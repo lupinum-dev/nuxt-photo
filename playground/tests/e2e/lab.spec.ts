@@ -449,8 +449,9 @@ test('image budget lab does not backdate blank time from a delayed intersection'
   )
   expect(reading.blankMs).toBeGreaterThan(500)
   // The first 400 ms had a red placeholder, even though the visibility entry arrived later.
-  // Whole-frame counting and a busy browser can shift both ends by a few frames.
-  expect(reading.waitMs - reading.blankMs).toBeGreaterThan(250)
+  // Whole-frame counting and a busy browser shift both ends (202 ms seen on CI). A backdated blank
+  // time leaves a difference of about 0.
+  expect(reading.waitMs - reading.blankMs).toBeGreaterThan(100)
 })
 
 test('image budget lab CLS counts gallery sources and ignores diagnostic sources', async ({
