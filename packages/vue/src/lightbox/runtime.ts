@@ -85,6 +85,8 @@ export function useLightboxRuntimeState(
     thumbnailFor?: (id: string) => HTMLElement | null
     /** The identity store of the group that owns this lightbox; else this component's own. */
     gallery?: GalleryRuntime
+    /** Resolves once the lightbox component is there; a deep link opens only then. */
+    ready?: Promise<void>
   } = {},
 ) {
   const thumbnailFor = options.thumbnailFor ?? (() => null)
@@ -477,14 +479,17 @@ export function useLightboxRuntimeState(
     ownsScreen: () => ownsLightboxScreen(ownershipId),
     requestClose: () => reportAsyncError('history-close', close(true)),
   })
+  async function openInitial() {
+    try {
+      if (options.ready) await options.ready
+      // The visitor may have closed the server-rendered lightbox while its component loaded.
+      if (lifecycleStatus.value === 'opening') await open(initialIndex, null, true)
+    } finally {
+      initialOpening.value = false
+    }
+  }
   onMounted(() => {
-    if (initialOpening.value)
-      reportAsyncError(
-        'initial-deep-link',
-        open(initialIndex, null, true).finally(() => {
-          initialOpening.value = false
-        }),
-      )
+    if (initialOpening.value) reportAsyncError('initial-deep-link', openInitial())
   })
   useLightboxWindowLifecycle({
     isMounted: isOpen,

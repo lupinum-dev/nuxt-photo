@@ -46,12 +46,14 @@ import { photoAt, photoIndexOf } from '../core/photo/lookup'
 import { providePhotoConfig, type LightboxOptions, type PhotoProvider } from '../config'
 import type { InvalidPhotoPolicy, InvalidPhotosEvent } from '../core/photo/normalize'
 import { useRecipePhotos } from './shared/useRecipePhotos'
+import { warnOnRemovedProps } from '../internal/removedProps'
 import { useEagerLabels } from '../provide/labels'
 import type { PhotoUi } from '../types/ui'
 import { useRecipeLightbox } from './shared/useRecipeLightbox'
 import { useRecipeGroup } from './photo-group/usePhotoGroup'
 
 defineOptions({ inheritAttrs: false })
+warnOnRemovedProps('Photo')
 
 const props = withDefaults(
   defineProps<{

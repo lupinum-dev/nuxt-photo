@@ -13,7 +13,9 @@
   Vue before Nuxt (dependency order, D11).
 - **D3 (2026-09-28): Keep the existing toolchain and native dependency policy.**
   Vite+, Vue template ESLint, vue-tsc, Nuxt Module Builder and unbuild remain.
-  pnpm and Renovate retain the 24-hour quarantine without package exemptions.
+  pnpm keeps the 24-hour quarantine for everything except our own `@lupinum/*`
+  scope, which only our protected release workflows publish (Lupinum OSS D14,
+  rolled out 2026-12-24).
 - **D5 (2026-09-28): Publish only the current approved main artifact.** Replaced
   by D11. The publish job failed when `main` had moved after approval; that
   cancelled the `1.0.0-beta.7` publish when an unrelated PR merged.
@@ -312,7 +314,7 @@
   and replaces its JavaScript with a Vite library build (`preserveModules`, one file per
   source module). Self-references (`@lupinum/vue-photo/viewer`, `/locales/*`) stay bare
   imports, so Nuxt still aliases them and the viewer stays a lazy chunk. The Nuxt module
-  generates the viewer host as an app component with `<style src>` blocks: a CSS import in a
+  generates the viewer host as an app component that imports the CSS: a CSS import in a
   compiled package module loads on the client but is missing from the server HTML of a deep
   link, because Nuxt inlines and links server styles only for components it compiles. The
   Vue package's `/viewer-structure` and `/viewer-themed` hosts (never released) are gone.

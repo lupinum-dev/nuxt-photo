@@ -124,8 +124,8 @@ describe('nuxt-photo module', () => {
     hasNuxtModule.mockReset()
   })
 
-  // Catches serializing the path instead of importing the component, or deferring bad paths to build.
-  it('imports the app lightbox component and rejects unresolved paths during setup', async () => {
+  // Catches importing the component into the options every page loads, or deferring bad paths to build.
+  it('imports the app lightbox component in the lazy viewer host and rejects unresolved paths during setup', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'nuxt-photo-lightbox-'))
     const componentPath = join(directory, 'CaptionLightbox.vue')
     await writeFile(componentPath, '<template><p>Custom lightbox</p></template>')
@@ -137,9 +137,16 @@ describe('nuxt-photo module', () => {
       const template = addTemplate.mock.calls.find(
         ([t]) => t.filename === 'nuxt-photo-options.mjs',
       )![0]
-      expect(template.getContents()).toBe(
-        `import LightboxComponent from ${JSON.stringify(componentPath)}\nconst options = {"lightbox":{"minZoom":2}}\noptions.lightbox.component = LightboxComponent\nexport default options`,
+      expect(template.getContents()).toBe('export default {"lightbox":{"minZoom":2}}')
+      const viewerHost = addTemplate.mock.calls.find(
+        ([t]) => t.filename === 'nuxt-photo/viewer-host.vue',
+      )![0]
+      expect(viewerHost.getContents()).toContain(
+        `import AppLightbox from ${JSON.stringify(componentPath)}`,
       )
+      // The library's CSS loads first, so the component's own styles win.
+      expect(viewerHost.getContents()).toMatch(/\.css"\nimport AppLightbox/)
+      expect(viewerHost.getContents()).toContain('<ViewerHost :app-component="AppLightbox" />')
       expect(lightbox.component).toBe('~/components/CaptionLightbox.vue')
 
       addTemplate.mockClear()
@@ -430,7 +437,7 @@ describe('nuxt-photo module', () => {
   })
 
   // A wrong host loads the theme in 'structure' mode, or no lightbox CSS at all. The host must be
-  // an app component with `<style>` blocks: Nuxt inlines server styles only for those.
+  // an app component: Nuxt inlines server styles only for components it compiles.
   it.each([
     ['none', []],
     ['structure', ['lightbox-structure']],
@@ -441,11 +448,6 @@ describe('nuxt-photo module', () => {
     const template = addTemplate.mock.calls.find(
       ([t]) => t.filename === 'nuxt-photo/viewer-host.vue',
     )
-    if (styles.length === 0) {
-      expect(template).toBeUndefined()
-      expect(nuxt.options.alias['@lupinum/vue-photo/viewer']).toBeUndefined()
-      return
-    }
     expect(nuxt.options.alias['@lupinum/vue-photo/viewer']).toBe(
       '/fixture/.nuxt/nuxt-photo/viewer-host.vue',
     )
@@ -453,11 +455,9 @@ describe('nuxt-photo module', () => {
       [
         '<script setup>',
         'import ViewerHost from "/resolved/@lupinum/vue-photo/viewer"',
+        ...styles.map((name) => `import "/resolved/@lupinum/vue-photo/styles/${name}.css"`),
         '</script>',
         '<template><ViewerHost /></template>',
-        ...styles.map(
-          (name) => `<style src="/resolved/@lupinum/vue-photo/styles/${name}.css"></style>`,
-        ),
         '',
       ].join('\n'),
     )
