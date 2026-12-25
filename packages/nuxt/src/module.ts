@@ -241,6 +241,10 @@ export const hasI18n = ${hasNuxtModule('@nuxtjs/i18n')}`,
       })
     })
     nuxt.hook('modules:done', () => {
+      addPlugin(
+        { src: resolver.resolve('./runtime/preload-plugin'), mode: 'server' },
+        { append: true },
+      )
       if (hasNuxtModule('@nuxt/image')) {
         addPlugin({ src: resolver.resolve('./runtime/plugin') }, { append: true })
       } else {
