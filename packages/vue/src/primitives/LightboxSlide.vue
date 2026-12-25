@@ -1,5 +1,10 @@
 <template>
-  <div :data-np-slide="index" :data-np-active="isActive || undefined" v-bind="$attrs">
+  <div
+    :data-np-slide="index"
+    :data-np-active="isActive || undefined"
+    :inert="!isActive"
+    v-bind="$attrs"
+  >
     <div data-np-slide-effect :class="effectClass">
       <div data-np-slide-frame :class="frameClass" :style="frameStyle">
         <div data-np-slide-zoom :class="zoomClass" :ref="ctx.setSlideZoomRef(index)">
@@ -28,8 +33,7 @@
           />
         </div>
         <!-- The caption hangs under this photo inside its frame, outside the zoom: it moves and
-             fades with its photo and has no motion of its own. Only the active one is read out
-             and in the Tab order: focus in a caption off the screen would drag the track. -->
+             fades with its photo and has no motion of its own. -->
         <div
           v-if="$slots.caption"
           ref="captionRef"
@@ -37,7 +41,7 @@
           data-np-slide-caption
           :class="captionClass"
           :data-np-scrollable="captionScrolls || undefined"
-          :tabindex="captionScrolls ? (isActive ? 0 : -1) : undefined"
+          :tabindex="captionScrolls ? 0 : undefined"
           :aria-hidden="isActive ? undefined : 'true'"
         >
           <slot name="caption" :photo="photo" :index="index" />
@@ -81,6 +85,8 @@ const ctx = useLightboxInject('LightboxSlide')
 const resolveSlide = inject(LightboxSlideRendererKey, () => null)
 
 const slideRenderer = computed(() => resolveSlide(props.photo))
+// Only the active slide is read out and in the Tab order (`inert` on the others): focus in a caption
+// off the screen would drag the track.
 const isActive = computed(() => ctx.activeIndex.value === props.index)
 // Custom content renders on the active slide, and on a slide still fading out of view.
 const showsContent = computed(() => isActive.value || ctx.isSlideLeaving(props.index))
@@ -96,11 +102,18 @@ watch(
     if (!element) return
     // A caption that mounts while the lightbox is open takes the controls' visibility.
     ctx.adoptCaption(element)
-    const observer = new ResizeObserver(() => {
+    const update = () => {
       captionScrolls.value = element.scrollHeight > element.clientHeight
+    }
+    const size = new ResizeObserver(update)
+    size.observe(element)
+    // At its maximum height the box keeps its size while the content grows, as with "Show more".
+    const content = new MutationObserver(update)
+    content.observe(element, { childList: true, characterData: true, subtree: true })
+    onCleanup(() => {
+      size.disconnect()
+      content.disconnect()
     })
-    observer.observe(element)
-    onCleanup(() => observer.disconnect())
   },
   { flush: 'post' },
 )
