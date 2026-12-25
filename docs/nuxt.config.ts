@@ -1,54 +1,27 @@
-import { readdirSync, readFileSync, realpathSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import tailwindcss from '@tailwindcss/vite'
 import { exampleSources } from './example-sources'
-
-const siteUrl = 'https://nuxt-photo.lupinum.com'
-const ginkoDocsDir = realpathSync(
-  fileURLToPath(new URL('./node_modules/@lupinum/ginko-docs', import.meta.url)),
-)
-
-const customComponents = ['album-layout-lab'] as const
-
-const components = Object.fromEntries(
-  customComponents.map((name) => [
-    name,
-    {
-      kind: 'block',
-      props: {},
-      slots: ['default'],
-      allowedParents: null,
-      allowedChildren: null,
-      media: null,
-    },
-  ]),
-)
+import ginko from './ginko.config'
 
 export default defineNuxtConfig({
   extends: ['@lupinum/ginko-docs'],
-  modules: ['@lupinum/nuxt-photo'],
-  // Ginko removes these routes when the blog collection is disabled. Keep
-  // vue-tsc aligned with the application Nuxt actually generates.
-  typescript: {
-    tsConfig: {
-      exclude: [join(ginkoDocsDir, 'app/pages/blog/**/*')],
-    },
-  },
-  site: { url: siteUrl },
-  components: [{ path: '~/components/content', pathPrefix: false, global: true }],
-  css: ['~/assets/main.css'],
-  ginkoDocs: {
-    syntaxHighlighting: {
-      themes: {
-        light: 'material-theme-lighter',
-        dark: 'material-theme-palenight',
-      },
-    },
-  },
+  modules: ['@lupinum/ginko/nuxt', '@nuxt/image', '@lupinum/nuxt-photo'],
+  css: ['~/assets/css/main.css'],
+  ginko,
   nuxtPhoto: { css: 'all' },
-  vite: { plugins: [exampleSources()] },
+  vite: { plugins: [exampleSources(), tailwindcss()] },
+  // Previews and local builds are not counted.
+  runtimeConfig: {
+    public: {
+      plausibleScriptId: process.env.VERCEL_ENV === 'production' ? 'AdOTbq5X_7FOIbPeaHoma' : '',
+    },
+  },
+  // The MCP server's address before Ginko 0.19. 308 keeps the POST request a POST.
+  routeRules: { '/mcp': { redirect: { to: '/__ginko/docs-mcp', statusCode: 308 } } },
   nitro: {
-    // The agent Markdown serializer writes each example's source into the page.
+    // The agent Markdown plugin writes each example's source into the page.
     virtual: {
       '#docs/example-sources': () => {
         const directory = fileURLToPath(new URL('./app/examples', import.meta.url))
@@ -61,52 +34,14 @@ export default defineNuxtConfig({
       },
     },
   },
-  content: {
-    componentPolicy: {
-      version: 2,
-      components: {
-        ...components,
-        example: {
-          kind: 'block',
-          props: {
-            name: { types: ['string'], required: true, allowedValues: null },
-            also: { types: ['string'], required: false, allowedValues: null },
-            code: { types: ['string'], required: false, allowedValues: null },
-            photos: { types: ['string'], required: false, allowedValues: null },
-          },
-          slots: [],
-          allowedParents: null,
-          allowedChildren: null,
-          media: null,
-        },
-      },
-    },
-    markdown: {
-      tags: {
-        ...Object.fromEntries(
-          customComponents.map((name) => [
-            name,
-            name
-              .split('-')
-              .map((part) => part[0]!.toUpperCase() + part.slice(1))
-              .join(''),
-          ]),
-        ),
-        example: 'ExampleBlock',
-      },
-    },
-  },
   app: {
     head: {
-      title: 'Nuxt Photo',
-      meta: [
-        {
-          name: 'description',
-          content:
-            'Photo galleries, lightboxes, and carousels for Nuxt with predictable SSR layouts and real image data.',
-        },
+      link: [
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'icon', type: 'image/png', sizes: '96x96', href: '/favicon-96x96.png' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       ],
     },
   },
-  compatibilityDate: '2025-07-15',
+  compatibilityDate: '2026-12-01',
 })

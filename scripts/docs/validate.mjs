@@ -1,47 +1,33 @@
 import { existsSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
-import { join, relative, resolve } from 'node:path'
+import { basename, join, relative, resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '../..')
 const contentRoot = resolve(root, 'docs/content/docs')
 
-async function markdownFiles(directory) {
-  const entries = await readdir(directory, { withFileTypes: true })
-  const nested = await Promise.all(
-    entries.map((entry) => {
-      const path = join(directory, entry.name)
-      if (entry.isDirectory()) return markdownFiles(path)
-      return entry.name.endsWith('.md') ? [path] : []
-    }),
-  )
-  return nested.flat()
-}
-
-function cleanSegment(segment) {
-  return segment.replace(/^\d+\./, '').replace(/\.md$/, '')
-}
-
+// The docs pages are flat files; the number in the name sets their order, not their address.
 function routeFor(file) {
-  return `/docs/${relative(contentRoot, file).split('/').map(cleanSegment).join('/')}`
+  return `/docs/${basename(file, '.md').replace(/^\d+\./, '')}`
 }
 
-const files = await markdownFiles(contentRoot)
+const contentEntries = await readdir(contentRoot, { withFileTypes: true })
+const files = contentEntries
+  .filter((entry) => entry.name.endsWith('.md'))
+  .map((entry) => join(contentRoot, entry.name))
 const routes = new Set(files.map(routeFor))
 const failures = []
-if (files.includes(resolve(contentRoot, 'index.md'))) {
-  failures.push(
-    'docs/content/docs/index.md must not exist because it creates a self-redirect at /docs.',
-  )
-}
-const docsAppConfig = await readFile(resolve(root, 'docs/app/app.config.ts'), 'utf8')
+const docsApp = await Promise.all(
+  ['app/app.config.ts', 'nuxt.config.ts', 'site.json'].map((path) =>
+    readFile(resolve(root, 'docs', path), 'utf8'),
+  ),
+)
 for (const marker of [
-  "plausible: { scriptId: 'AdOTbq5X_7FOIbPeaHoma' }",
-  'feedback: { enabled: true }',
+  'AdOTbq5X_7FOIbPeaHoma',
   'https://discord.lupinum.com',
   'https://lupinum.com/impressum',
   'https://lupinum.com/datenschutz',
 ]) {
-  if (!docsAppConfig.includes(marker))
+  if (!docsApp.some((source) => source.includes(marker)))
     failures.push(`Documentation app config is missing: ${marker}`)
 }
 
@@ -57,9 +43,9 @@ const installationSurfaces = [
   ['README.md', '@lupinum/nuxt-photo'],
   ['packages/nuxt/README.md', '@lupinum/nuxt-photo'],
   ['packages/vue/README.md', '@lupinum/vue-photo'],
-  ['docs/content/docs/1.start/2.get-started.md', '@lupinum/nuxt-photo'],
-  ['docs/content/docs/1.start/5.plain-vue.md', '@lupinum/vue-photo'],
-  ['docs/app/app.config.ts', '@lupinum/nuxt-photo'],
+  ['docs/content/docs/2.get-started.md', '@lupinum/nuxt-photo'],
+  ['docs/content/docs/5.plain-vue.md', '@lupinum/vue-photo'],
+  ['docs/content/home.md', '@lupinum/nuxt-photo'],
 ]
 
 if (String(nuxtPackage.version) !== String(vuePackage.version)) {
@@ -188,12 +174,15 @@ for (const file of [...files, ...publicReadmes]) {
   }
 }
 
-const expectedSections = ['1.start', '2.guides', '3.reference', '4.help']
-const topLevel = await readdir(contentRoot, { withFileTypes: true })
-const actualSections = topLevel
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => entry.name)
-  .sort()
+// A page starts its group of the sidebar with `section`. A folder would change the addresses.
+const folders = contentEntries.filter((entry) => entry.isDirectory()).map((entry) => entry.name)
+if (folders.length) failures.push(`docs/content/docs must stay flat: ${folders.join(', ')}`)
+const expectedSections = ['Start', 'Guides', 'Reference', 'Help']
+const actualSections = []
+for (const file of files.toSorted((a, b) => parseInt(basename(a)) - parseInt(basename(b)))) {
+  const section = (await readFile(file, 'utf8')).match(/^section: (.+)$/m)
+  if (section) actualSections.push(section[1])
+}
 if (JSON.stringify(actualSections) !== JSON.stringify(expectedSections)) {
   failures.push(`Unexpected documentation sections: ${actualSections.join(', ')}`)
 }

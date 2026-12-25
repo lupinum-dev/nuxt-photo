@@ -4,14 +4,14 @@ import type { Plugin } from 'vite'
 
 const QUERY = '?example-source'
 const VIRTUAL = '\0example-source:'
-const THEMES = { light: 'material-theme-lighter', dark: 'material-theme-palenight' } as const
+// The dark theme of the docs' code blocks; their panel is dark in both colour modes.
+const THEME = 'catppuccin-mocha'
 
 /**
  * Serve a docs example's own source, highlighted at build time.
  *
  * `import.meta.glob('~/examples/*.vue', { query: '?example-source' })` loads the
  * same file the page renders, so the code a reader sees is the code that runs.
- * The themes match Ginko's code blocks, including its dark-mode token variables.
  */
 export function exampleSources(): Plugin {
   let highlighter: Promise<Highlighter> | undefined
@@ -30,15 +30,11 @@ export function exampleSources(): Plugin {
       const file = id.slice(VIRTUAL.length)
       this.addWatchFile(file)
       const source = (await readFile(file, 'utf8')).trimEnd()
-      highlighter ??= createHighlighter({ themes: Object.values(THEMES), langs: ['vue'] })
-      const html = (await highlighter).codeToHtml(source, {
-        lang: 'vue',
-        themes: THEMES,
-        defaultColor: 'light',
-      })
+      highlighter ??= createHighlighter({ themes: [THEME], langs: ['vue'] })
+      const html = (await highlighter).codeToHtml(source, { lang: 'vue', theme: THEME })
       // The docs code block supplies its own <pre>; keep only the highlighted lines.
       const code = html.slice(html.indexOf('<code>') + '<code>'.length, html.lastIndexOf('</code>'))
-      return `export default ${JSON.stringify({ source, html: code })}`
+      return `export default ${JSON.stringify(code)}`
     },
   }
 }

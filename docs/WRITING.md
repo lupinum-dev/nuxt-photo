@@ -15,7 +15,7 @@ readers, in this order:
 1. **A coding agent in the user's app.** It writes most of the code. It reads
    the installed types first, then the pages packaged with the version it
    installed (`dist/agent/`), or one or two pages through `llms.txt` or
-   `/raw/...md`. A page must let it finish the task alone.
+   `/docs/<page>.md`. A page must let it finish the task alone.
 2. **A developer who skims.** They decide, copy an example, and check what the
    agent built. They read the lead, the example, and the headings.
 3. **A developer with a problem.** They search for an error message or a
@@ -35,7 +35,9 @@ This gives four rules:
 
 ## Organize by task
 
-The sidebar has four areas:
+The pages are flat files in `docs/content/docs`; the number in the name sets the
+order. A page with `section` in its frontmatter starts a group in the sidebar. The
+sidebar has four groups:
 
 1. **Start** helps a reader decide, install, and see a first album: the
    introduction, get started, examples, AI agents, plain Vue, comparison, and
@@ -63,9 +65,9 @@ detail.
 
 Headings name what the reader does or decides, such as "Share one lightbox
 across albums", so the table of contents works as a summary. Keep frontmatter
-`description` specific: `llms.txt` shows it to agents to choose a page, so name
-the capabilities on the page, such as fade, crossfade, captions, or Cloudinary.
-When a page moves, add its old path to `redirectFrom`.
+`description` specific: search results and the Markdown version of the page show it,
+so name the capabilities on the page, such as fade, crossfade, captions, or Cloudinary.
+When a page moves, add its old path to `$redirectFrom`.
 
 ## Write like Nuxt
 
@@ -147,11 +149,11 @@ that might tempt a reader to change it at runtime.
 Use canonical collection references for internal links:
 
 ```md
-[use your own photos](/docs/guides/use-your-photos)
+[use your own photos](/docs/use-your-photos)
 ```
 
 Write link text as plain text, also when it names a component, a type or a
-file: `[PhotoAlbum](/docs/reference/photo-album)`, not a link around inline
+file: `[PhotoAlbum](/docs/photo-album)`, not a link around inline
 code. Every link then looks the same, and inline code in a box is never a link.
 
 Place a link in the sentence that creates the need for it. Do not append
@@ -163,7 +165,7 @@ that completes the page.
 
 A live example is a real component in `docs/app/examples`. The page renders it,
 shows its source under it, and the agent Markdown writes the same source as a
-code block. Add one with `::example{name="portfolio-grid"}`; name extra files
+code block. Add one with `::photo-example{name="portfolio-grid"}`; name extra files
 with `also`, and use `code="open"` when the code is the point of the guide.
 
 Every example:
@@ -175,8 +177,9 @@ Every example:
 - uses native labeled controls and complete keyboard behavior.
 
 A small interactive demo (a `*-lab` component) may let a reader try settings,
-but it never carries a fact alone. Register it in the agent Markdown serializer
-as interactive-only, or remove it when it merely decorates prose. The docs
+but it never carries a fact alone. Describe it in `docs/ginko.config.ts` and leave it
+out of the agent Markdown in `docs/server/plugins/agent-markdown.ts`, or remove it
+when it merely decorates prose. The docs
 build fails when an agent page still contains a component placeholder.
 
 ## Keep source truth visible
@@ -192,5 +195,5 @@ and public export tests. Keep these facts aligned:
 - image adapter and SSR behavior.
 
 Run `pnpm docs:build` before handoff. Read at least one changed page as an
-agent sees it, under `/raw/docs/...md`. Use the in-app browser to test every
+agent sees it, at `/docs/<page>.md`. Use the in-app browser to test every
 live example at desktop and phone widths.

@@ -1,27 +1,14 @@
 import { readdir, readFile } from 'node:fs/promises'
-import { join, relative, resolve } from 'node:path'
+import { basename, join, relative, resolve } from 'node:path'
 import ts from 'typescript'
 
 const root = resolve(import.meta.dirname, '../..')
 const contentRoot = resolve(root, 'docs/content/docs')
 const failures = []
 
-async function markdownFiles(directory) {
-  const entries = await readdir(directory, { withFileTypes: true })
-  const nested = await Promise.all(
-    entries.map((entry) => {
-      const path = join(directory, entry.name)
-      return entry.isDirectory() ? markdownFiles(path) : entry.name.endsWith('.md') ? [path] : []
-    }),
-  )
-  return nested.flat()
-}
-
+// The docs pages are flat files; the number in the name sets their order, not their address.
 function routeFor(file) {
-  const segments = relative(contentRoot, file)
-    .split('/')
-    .map((segment) => segment.replace(/^\d+\./, '').replace(/\.md$/, ''))
-  return `/docs/${segments.join('/')}`
+  return `/docs/${basename(file, '.md').replace(/^\d+\./, '')}`
 }
 
 function namesFromBlock(source, startPattern) {
@@ -35,7 +22,9 @@ function requireMarkers(label, source, markers) {
   }
 }
 
-const files = await markdownFiles(contentRoot)
+const files = (await readdir(contentRoot))
+  .filter((name) => name.endsWith('.md'))
+  .map((name) => join(contentRoot, name))
 const sources = new Map(
   await Promise.all(files.map(async (file) => [file, await readFile(file, 'utf8')])),
 )
@@ -50,7 +39,7 @@ for (const [file, source] of sources) {
   }
 
   const allowsVueImports =
-    file.endsWith('/1.start/5.plain-vue.md') || file.endsWith('/3.reference/12.package-exports.md')
+    file.endsWith('/5.plain-vue.md') || file.endsWith('/30.package-exports.md')
   if (
     !allowsVueImports &&
     /(?:from\s+|import\s+)["']@lupinum\/vue-photo(?:\/[^"']*)?["']/.test(source)
@@ -60,11 +49,11 @@ for (const [file, source] of sources) {
 }
 
 const componentContracts = [
-  ['Photo', '3.reference/2.photo.md'],
-  ['PhotoAlbum', '3.reference/3.photo-album.md'],
-  ['PhotoGroup', '3.reference/4.photo-group.md'],
-  ['PhotoCarousel', '3.reference/5.photo-carousel.md'],
-  ['Lightbox', '3.reference/6.lightbox.md'],
+  ['Photo', '20.photo.md'],
+  ['PhotoAlbum', '21.photo-album.md'],
+  ['PhotoGroup', '22.photo-group.md'],
+  ['PhotoCarousel', '23.photo-carousel.md'],
+  ['Lightbox', '24.lightbox.md'],
 ]
 
 for (const [component, docsPath] of componentContracts) {
@@ -87,7 +76,7 @@ for (const [component, docsPath] of componentContracts) {
   }
 }
 
-const primitivesDocs = await readFile(resolve(contentRoot, '3.reference/7.primitives.md'), 'utf8')
+const primitivesDocs = await readFile(resolve(contentRoot, '25.primitives.md'), 'utf8')
 for (const primitive of [
   'LightboxProvider',
   'LightboxRoot',
@@ -108,10 +97,7 @@ for (const primitive of [
 }
 
 const labelsSource = await readFile(resolve(root, 'packages/vue/src/provide/labelTypes.ts'), 'utf8')
-const labelsDocs = await readFile(
-  resolve(contentRoot, '3.reference/9.configuration-and-labels.md'),
-  'utf8',
-)
+const labelsDocs = await readFile(resolve(contentRoot, '27.configuration-and-labels.md'), 'utf8')
 const labelBlock = labelsSource.match(/interface PhotoLabels \{([\s\S]*?)\n\}/)?.[1] ?? ''
 const labelNames = [...labelBlock.matchAll(/^\s*([A-Za-z][A-Za-z0-9]*):/gm)].map(
   (match) => match[1],
@@ -119,7 +105,7 @@ const labelNames = [...labelBlock.matchAll(/^\s*([A-Za-z][A-Za-z0-9]*):/gm)].map
 if (labelNames.length === 0) throw new Error('Could not read the PhotoLabels interface')
 requireMarkers('Configuration and labels reference', labelsDocs, labelNames)
 
-const cssDocs = await readFile(resolve(contentRoot, '3.reference/11.css.md'), 'utf8')
+const cssDocs = await readFile(resolve(contentRoot, '29.css.md'), 'utf8')
 const publicCssFiles = ['lightbox-theme.css', 'carousel-theme.css', 'carousel-structure.css']
 const cssVariables = new Set()
 for (const filename of publicCssFiles) {
@@ -128,7 +114,7 @@ for (const filename of publicCssFiles) {
 }
 requireMarkers('CSS reference', cssDocs, [...cssVariables])
 
-const typeDocs = await readFile(resolve(contentRoot, '3.reference/10.types.md'), 'utf8')
+const typeDocs = await readFile(resolve(contentRoot, '28.types.md'), 'utf8')
 const publicIndex = ts.createSourceFile(
   'index.ts',
   await readFile(resolve(root, 'packages/vue/src/index.ts'), 'utf8'),
@@ -162,10 +148,7 @@ for (const name of documentedTypes) {
   if (!publicTypes.has(name)) failures.push(`Types reference lists unsupported type ${name}.`)
 }
 
-const exportsDocs = await readFile(
-  resolve(contentRoot, '3.reference/12.package-exports.md'),
-  'utf8',
-)
+const exportsDocs = await readFile(resolve(contentRoot, '30.package-exports.md'), 'utf8')
 const supportedEntryPoints = new Set()
 for (const packagePath of ['packages/nuxt/package.json', 'packages/vue/package.json']) {
   const manifest = JSON.parse(await readFile(resolve(root, packagePath), 'utf8'))

@@ -1,0 +1,607 @@
+/* The Tailwind example (app/examples/TailwindLightbox.vue) needs Tailwind; the rest of the site does not. */
+@import 'tailwindcss' source(none);
+@source '../../examples';
+
+/* The docs layer brings the fonts. */
+@theme {
+  --font-*: initial;
+}
+
+/* Colours come from the `green` preset of the docs layer (app/app.config.ts). Its green is text on white in links, so
+   it is darker here for contrast; `--brand` is the Nuxt green for filled buttons. */
+:root {
+  --primary: light-dark(#00824a, #00dc82);
+  --ring: light-dark(#00824a, #00dc82);
+  --brand: #00dc82;
+  --brand-foreground: #020420;
+}
+
+/* Code panels follow the slate page. */
+.docs-shell,
+.docs-landing {
+  --ginko-code-bg: oklch(20.8% 0.042 265.755);
+  --ginko-code-frame: oklch(24.5% 0.042 263);
+  --docs-code-line: oklch(31% 0.042 260);
+}
+
+/* Start page (app/pages/index.vue): text left, live photos right; one column below 64rem. */
+.photo-hero,
+.photo-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 3.5rem;
+  align-items: center;
+  padding-top: 5.5rem;
+}
+
+.photo-eyebrow {
+  margin: 0 0 1rem;
+  color: var(--primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.photo-hero h1 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.photo-hero-lead {
+  margin: 1.25rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.photo-hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-top: 2rem;
+}
+
+.photo-hero-start {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--brand-foreground);
+  font-weight: 600;
+}
+
+.photo-hero-start:hover {
+  background: color-mix(in oklab, var(--brand) 88%, var(--brand-foreground));
+}
+
+.photo-stage {
+  min-width: 0;
+  margin: 0;
+}
+
+.photo-stage-frame {
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--docs-r-panel);
+  background: var(--card);
+}
+
+.photo-stage figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.photo-row h2,
+.photo-levels > h2 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.photo-row p,
+.photo-row li {
+  color: var(--muted-foreground);
+  line-height: 1.65;
+}
+
+.photo-row p {
+  margin: 0.75rem 0 1.5rem;
+}
+
+.photo-row ul {
+  margin: 0.75rem 0 1.5rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.photo-row li + li {
+  margin-top: 0.375rem;
+}
+
+.photo-row li::marker {
+  color: var(--primary);
+}
+
+.photo-row a {
+  color: var(--foreground);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--primary);
+  text-underline-offset: 3px;
+}
+
+.photo-row .photo-choice {
+  margin-bottom: 1.5rem;
+}
+
+.photo-choice {
+  display: inline-flex;
+  gap: 2px;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.photo-choice legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.photo-choice label {
+  position: relative;
+  cursor: pointer;
+}
+
+.photo-choice input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.photo-choice span {
+  display: block;
+  padding: 0.3125rem 0.8125rem;
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.photo-choice input:checked + span {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.photo-choice input:focus-visible + span {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.photo-levels {
+  padding-top: 6rem;
+}
+
+.photo-levels > h2 {
+  max-width: 36rem;
+}
+
+.photo-levels .docs-features {
+  margin-top: 2.5rem;
+}
+
+.photo-levels .docs-feature h3 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.photo-levels .docs-feature h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.photo-levels .docs-feature h3 a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.photo-levels .docs-feature h3 a:hover {
+  color: var(--primary);
+}
+
+@media (max-width: 63.99rem) {
+  .photo-hero,
+  .photo-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-top: 3.5rem;
+  }
+
+  /* The text comes before its photos, also where the photos stand on the left. */
+  .photo-row > .photo-stage {
+    order: 1;
+  }
+}
+
+@media (max-width: 40rem) {
+  .photo-hero {
+    padding-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* The interactive demos (app/components/InteractiveExample.vue and DemoViewport.vue). */
+.docs-lab {
+  margin: 2rem 0 3rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--docs-r-panel);
+  background: var(--card);
+  --lab-accent-soft: color-mix(in oklab, var(--primary) 10%, var(--card));
+}
+
+.docs-lab__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.15rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.docs-lab__header h3 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.docs-lab__header p {
+  max-width: 62ch;
+  margin: 0.25rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.825rem;
+  line-height: 1.5;
+}
+
+.docs-lab__reset {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  padding: 0 0.75rem;
+  color: var(--foreground);
+  font-size: 0.78rem;
+  font-weight: 620;
+  white-space: nowrap;
+}
+
+.docs-lab__reset:hover {
+  border-color: color-mix(in oklab, var(--primary) 35%, var(--border));
+  background: var(--lab-accent-soft);
+}
+
+.docs-lab__preview {
+  min-width: 0;
+  min-height: 22rem;
+  padding: clamp(1rem, 3.5vw, 2rem);
+  background: var(--sidebar);
+}
+
+.docs-lab__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--border);
+  background: var(--card);
+}
+
+.docs-lab__controls {
+  display: flex;
+  flex: 1 1 28rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 1.5rem;
+  min-width: 0;
+}
+
+.docs-lab__toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border-radius: 8px;
+  color: var(--foreground);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.docs-lab__toggle:hover {
+  background: var(--muted);
+}
+
+.docs-lab__code .ginko-code {
+  margin: 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+}
+
+.docs-lab button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.docs-control {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  color: var(--foreground);
+  font-size: 0.78rem;
+}
+
+/* Controls sit in one row under the stage; a choice reads as a row of pills. */
+fieldset.docs-control {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.docs-control legend,
+.docs-control > span:first-child {
+  width: 100%;
+  margin-bottom: 0.15rem;
+  color: var(--foreground);
+  font-weight: 650;
+}
+
+.docs-control label,
+label.docs-control:not(.docs-control--stacked) {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+fieldset.docs-control label {
+  position: relative;
+  min-width: 4.75rem;
+  min-height: 2.25rem;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--card);
+  padding: 0.45rem 0.65rem;
+  color: var(--foreground);
+  cursor: pointer;
+  text-align: center;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+fieldset.docs-control label:hover {
+  border-color: color-mix(in oklab, var(--primary) 30%, var(--border));
+  color: var(--foreground);
+}
+
+fieldset.docs-control label:has(input:checked) {
+  border-color: color-mix(in oklab, var(--primary) 50%, var(--border));
+  background: var(--lab-accent-soft);
+  color: var(--primary);
+  font-weight: 650;
+}
+
+fieldset.docs-control input[type='radio'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+fieldset.docs-control label:has(input:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+label.docs-control:not(.docs-control--stacked) {
+  min-height: 2.25rem;
+  border-radius: 8px;
+  padding: 0.4rem 0.55rem;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+label.docs-control:not(.docs-control--stacked):hover {
+  background: var(--sidebar);
+}
+
+label.docs-control:not(.docs-control--stacked) span {
+  line-height: 1.35;
+}
+
+.docs-control--stacked {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 11rem;
+}
+
+.docs-control--stacked > span:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.docs-control output {
+  color: var(--muted-foreground);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 500;
+}
+
+.docs-control input[type='range'],
+.demo-viewport > input[type='range'] {
+  width: 100%;
+  height: 1.1rem;
+  appearance: none;
+  border-radius: 999px;
+  background: linear-gradient(var(--border), var(--border)) center / 100% 4px no-repeat;
+  cursor: ew-resize;
+}
+
+.docs-control input[type='checkbox'] {
+  width: 2rem;
+  height: 1.125rem;
+  flex: none;
+  appearance: none;
+  border: 1px solid color-mix(in oklab, var(--muted-foreground) 35%, transparent);
+  border-radius: 999px;
+  background-color: var(--muted);
+  background-image: radial-gradient(circle, white 0 4px, transparent 5px);
+  background-repeat: no-repeat;
+  background-position: 2px center;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    background-position 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 150ms ease;
+}
+
+.docs-control input[type='checkbox']:checked {
+  border-color: var(--primary);
+  background-color: var(--primary);
+  background-position: calc(100% - 2px) center;
+}
+
+.docs-control input[type='range']::-webkit-slider-thumb,
+.demo-viewport > input[type='range']::-webkit-slider-thumb {
+  width: 1rem;
+  height: 1rem;
+  appearance: none;
+  border: 3px solid var(--card);
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 1px 5px rgba(15, 23, 42, 0.22);
+}
+
+.docs-control input[type='checkbox']:focus-visible,
+.docs-control input[type='range']:focus-visible,
+.demo-viewport > input[type='range']:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.demo-viewport {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.demo-viewport__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+}
+
+.demo-viewport__toolbar > span {
+  color: var(--foreground);
+  font:
+    0.7rem ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}
+
+.demo-viewport__toolbar div {
+  display: flex;
+  gap: 0.2rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  padding: 0.2rem;
+}
+
+.demo-viewport__toolbar button {
+  min-height: 1.75rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.demo-viewport__toolbar button[aria-pressed='true'] {
+  background: var(--lab-accent-soft);
+  color: var(--primary);
+}
+
+.demo-viewport__stage {
+  max-width: 100%;
+  overflow: auto;
+  padding: 1rem 0 0;
+  scrollbar-color: var(--primary) transparent;
+  scrollbar-width: thin;
+}
+
+.demo-viewport__canvas {
+  margin: 0 auto;
+}
+
+@media (max-width: 640px) {
+  .docs-lab__header,
+  .docs-lab__preview,
+  .docs-lab__footer {
+    padding: 1rem;
+  }
+
+  .docs-lab__header {
+    gap: 0.75rem;
+  }
+
+  .docs-lab__preview {
+    min-height: 16rem;
+  }
+}

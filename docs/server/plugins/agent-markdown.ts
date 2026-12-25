@@ -1,10 +1,7 @@
-import { registerAgentMarkdownSerializers } from '@lupinum/ginko-content/agent-registry'
-import type { AgentMarkdownSerializer } from '@lupinum/ginko-content/agent-registry'
 import exampleSources from '#docs/example-sources'
 
-// Agents read the Markdown version of each page (`/raw/...md`, `llms-full.txt`).
-// A live example is useless there unless it becomes plain code, so this
-// serializer writes the same source the page renders.
+// Agents read the Markdown version of each page (`<page>.md`, `llms-full.txt`, the MCP server). A live example is
+// useless there unless it becomes plain code, so this plugin writes the same source the page renders.
 
 function fileName(name: string) {
   return (
@@ -22,8 +19,9 @@ function codeBlock(file: string) {
   return `\`\`\`vue [app/components/${file}]\n${source}\n\`\`\``
 }
 
-const example: AgentMarkdownSerializer = (_node, ctx) => {
-  const files = [ctx.prop('name'), ...ctx.prop('also').split(',')]
+function example(attributes: string) {
+  const prop = (name: string) => attributes.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1] ?? ''
+  const files = [prop('name'), ...prop('also').split(',')]
     .filter((name) => name.trim())
     .map(fileName)
   const usage = `<${files[0]!.slice(0, -'.vue'.length)} :photos="photos" />`
@@ -34,18 +32,14 @@ const example: AgentMarkdownSerializer = (_node, ctx) => {
   ].join('\n\n')
 }
 
-// These demos only let a reader try settings that the surrounding prose and
-// tables already state, so the Markdown version leaves them out.
-const interactiveOnly = ['album-layout-lab']
-const nothing: AgentMarkdownSerializer = () => ''
-
-export default defineNitroPlugin(() => {
-  registerAgentMarkdownSerializers(
-    {
-      example,
-      ExampleBlock: example,
-      ...Object.fromEntries(interactiveOnly.map((tag) => [tag, nothing])),
-    },
-    { override: true },
-  )
+export default defineNitroPlugin((nitroApp) => {
+  nitroApp.hooks.hook('beforeResponse', (event, response) => {
+    const path = event.path.split('?')[0]!
+    if (typeof response.body !== 'string') return
+    if (!path.endsWith('.md') && path !== '/llms-full.txt') return
+    response.body = response.body
+      .replace(/^::photo-example\{(.*)\}\n::$/gm, (_, attributes: string) => example(attributes))
+      // The lab only lets a reader try settings that the prose and tables already state.
+      .replace(/^::album-layout-lab\n::\n\n/gm, '')
+  })
 })
