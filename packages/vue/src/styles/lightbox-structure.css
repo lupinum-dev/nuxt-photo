@@ -64,6 +64,7 @@
 .np-lightbox__ambient {
   position: absolute;
   inset: -8%;
+  opacity: var(--np-ambient-opacity, 0);
   pointer-events: none;
   user-select: none;
 }
@@ -97,6 +98,8 @@
 
 .np-lightbox__actions {
   display: flex;
+  /* At the end of the bar also when a single photo has no counter. */
+  margin-inline-start: auto;
   pointer-events: none;
 }
 
@@ -296,10 +299,22 @@
     )
   );
   width: var(--np-caption-width);
-  max-height: var(--np-caption-reserve, 104px);
-  overflow: hidden;
+  /* It may use all the room below its photo, at least the reserve. A longer one scrolls. */
+  max-height: max(
+    var(--np-caption-reserve, 104px),
+    calc(var(--np-slide-room-below, 0px) - var(--np-caption-gap, 14px) - 12px)
+  );
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  /* A scroll container does not take over the `none` of the elements around it. */
+  touch-action: none;
   text-align: start;
   cursor: auto;
+}
+
+/* The browser takes a vertical pan here; a shorter caption leaves it to the swipe that closes. */
+[data-np-slide-caption][data-np-scrollable] {
+  touch-action: pan-y;
 }
 
 .np-lightbox__label h2 {
@@ -307,11 +322,7 @@
 }
 
 .np-lightbox__label p {
-  display: -webkit-box;
   margin: 4px 0 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 /* While zoomed, the frame falls away and the captions step aside; the arrows stay usable. */

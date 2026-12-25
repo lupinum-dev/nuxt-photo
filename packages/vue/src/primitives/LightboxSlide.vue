@@ -28,13 +28,16 @@
           />
         </div>
         <!-- The caption hangs under this photo inside its frame, outside the zoom: it moves and
-             fades with its photo and has no motion of its own. Only the active one is read out. -->
+             fades with its photo and has no motion of its own. Only the active one is read out
+             and in the Tab order: focus in a caption off the screen would drag the track. -->
         <div
           v-if="$slots.caption"
           ref="captionRef"
           data-np-motion="caption"
           data-np-slide-caption
           :class="captionClass"
+          :data-np-scrollable="captionScrolls || undefined"
+          :tabindex="captionScrolls ? (isActive ? 0 : -1) : undefined"
           :aria-hidden="isActive ? undefined : 'true'"
         >
           <slot name="caption" :photo="photo" :index="index" />
@@ -83,9 +86,24 @@ const isActive = computed(() => ctx.activeIndex.value === props.index)
 const showsContent = computed(() => isActive.value || ctx.isSlideLeaving(props.index))
 const mediaMounted = computed(() => ctx.isSlideMediaMounted(props.index))
 
-// A caption that mounts while the lightbox is open takes the controls' visibility.
 const captionRef = ref<HTMLElement | null>(null)
-watch(captionRef, (element) => element && ctx.adoptCaption(element), { flush: 'post' })
+// Only a caption longer than its room takes the finger's vertical pan and keyboard focus (Safari
+// focuses no scroll container by itself). On a short one a swipe down still closes.
+const captionScrolls = ref(false)
+watch(
+  captionRef,
+  (element, _, onCleanup) => {
+    if (!element) return
+    // A caption that mounts while the lightbox is open takes the controls' visibility.
+    ctx.adoptCaption(element)
+    const observer = new ResizeObserver(() => {
+      captionScrolls.value = element.scrollHeight > element.clientHeight
+    })
+    observer.observe(element)
+    onCleanup(() => observer.disconnect())
+  },
+  { flush: 'post' },
+)
 
 const frameStyle = computed(() =>
   ctx.getSlideFrameStyle(

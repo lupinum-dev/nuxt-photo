@@ -23,7 +23,7 @@
       >
         <div class="np-lightbox__topbar">
           <slot name="counter" :active-index="activeIndex" :count="count">
-            <div class="np-lightbox__counter">
+            <div v-if="count > 1" class="np-lightbox__counter">
               <span aria-hidden="true">{{ activeIndex + 1 }} / {{ count }}</span>
             </div>
           </slot>
@@ -43,6 +43,7 @@
               :controls-disabled="controlsDisabled"
             >
               <button
+                v-if="count > 1"
                 class="np-lightbox__btn np-lightbox__btn--prev"
                 type="button"
                 :aria-label="labels.previous"
@@ -52,6 +53,7 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
               </button>
               <button
+                v-if="count > 1"
                 class="np-lightbox__btn np-lightbox__btn--next"
                 type="button"
                 :aria-label="labels.next"

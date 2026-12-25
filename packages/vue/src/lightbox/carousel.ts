@@ -72,6 +72,7 @@ export function useCarousel(
       // Where this frame sits in its slide: its caption keeps inside the slide with them.
       '--np-slide-frame-left': `${frame.left}px`,
       '--np-slide-width': `${area.width}px`,
+      '--np-slide-room-below': `${area.height - frame.top - frame.height}px`,
     }
   }
 
