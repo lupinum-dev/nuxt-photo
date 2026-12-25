@@ -1,4 +1,5 @@
 import { mkdtemp, readFile, writeFile, rm, symlink } from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vite-plus/test'
@@ -118,6 +119,26 @@ describe('local image dimensions', () => {
       await rm(image)
       expect(await dimensions(dir, { warn })).toEqual({})
     } finally {
+      await rm(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('names the missing sharp peer only when there is an image to preview', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'nuxt-photo-no-sharp-'))
+    const warn = vi.fn()
+    const resolve = vi.spyOn(createRequire(import.meta.url)('node:module'), '_resolveFilename')
+    resolve.mockImplementation(() => {
+      throw new Error('Cannot find module')
+    })
+    try {
+      await writeFile(join(dir, 'robots.txt'), '')
+      await readLocalImages(dir, { warn })
+      expect(warn).not.toHaveBeenCalled()
+      await writeFile(join(dir, 'photo.svg'), '<svg width="8" height="4"/>')
+      await readLocalImages(dir, { warn })
+      expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('sharp'))
+    } finally {
+      resolve.mockRestore()
       await rm(dir, { recursive: true, force: true })
     }
   })
