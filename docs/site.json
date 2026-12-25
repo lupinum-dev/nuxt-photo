@@ -1,0 +1,7 @@
+{
+  "name": "Nuxt Photo",
+  "url": "https://nuxt-photo.lupinum.com",
+  "description": "Photo galleries, lightboxes, and carousels for Nuxt with predictable SSR layouts and real image data.",
+  "repository": "https://github.com/lupinum-dev/nuxt-photo",
+  "discord": "https://discord.lupinum.com"
+}

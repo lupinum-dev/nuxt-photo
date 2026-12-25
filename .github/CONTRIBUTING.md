@@ -57,7 +57,7 @@ changelog headings by hand.
 
 Edit public pages in `docs/content/docs`, follow [docs/WRITING.md](docs/WRITING.md),
 and run `pnpm docs:build`: it checks routes, API examples and references before
-building. `pnpm build` also copies the built pages into each package as its agent
+building, then starts the built site once. `pnpm build` also copies the built pages into each package as its agent
 docs (`./agent-docs`). Inspect changed interactive
 examples at desktop and narrow widths.
 

@@ -342,3 +342,11 @@
   photo does not shrink for a long caption, because photos in one gallery would then jump in
   size. In the same change, the glow belongs to the theme (the structure CSS alone shows none),
   and a single photo has no counter and no arrows.
+- **D42 (2026-12-25): The docs run on the current Ginko with flat pages.** The 0.4 docs
+  line is retired. Every old address stays: a page names its own in `$redirectFrom`, the rest
+  is in `redirects` of `docs/ginko.config.ts`, because published packages link the old ones in
+  error messages. A live example keeps its source in the agent Markdown, now through a small
+  Nitro plugin, because Ginko writes a component there as its tag only. `check-docs-production.mjs`
+  starts the built server: pages are rendered on request, so there are no HTML files to read. On
+  Vercel it checks only the assets. Ginko needs Nuxt 4.6, so `docs/` pins its own Nuxt; 4.6.1 is
+  the newest that accepts the catalog's Vue 3.5.43, and two copies of Vue break the live demos.

@@ -119,6 +119,11 @@ defineProps<{ photos: readonly PhotoItem[] }>()
   overflow: hidden;
 }
 
+/* Without this the browser takes the touch for itself and a swipe does nothing. */
+.photo-viewer__viewport {
+  touch-action: none;
+}
+
 .photo-viewer__track {
   display: flex;
   height: 100%;

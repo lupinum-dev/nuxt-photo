@@ -46,6 +46,8 @@ overrides:
   # module-builder's mkdist peer still requires transformer 0.1.
   # Keep the compatible transformer until mkdist supports 0.2.
   '@nuxt/module-builder>vue-sfc-transformer': 0.1.17
+  # @dxup/nuxt 0.5.13 requires a newer Nuxt Kit than the docs' Nuxt 4.6.1. Remove with that Nuxt version.
+  'nuxt@4.6.1>@dxup/nuxt': 0.5.12
   launch-editor: 2.14.1
   nanoid: 3.3.19
   postcss: 8.5.28

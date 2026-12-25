@@ -122,7 +122,7 @@ documentation. Read the package README and its TypeScript types instead.
 
 ## Documentation
 
-Read the [Vue API documentation](https://nuxt-photo.lupinum.com/docs/reference/composables) and the [root README](https://github.com/lupinum-dev/nuxt-photo#readme).
+Read the [Vue API documentation](https://nuxt-photo.lupinum.com/docs/composables) and the [root README](https://github.com/lupinum-dev/nuxt-photo#readme).
 
 ## Support and security
 
