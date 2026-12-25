@@ -137,6 +137,30 @@ describe('collection lightbox handles', () => {
     host.remove()
   })
 
+  it('shows no counter and no arrows for a single photo', async () => {
+    const album = ref<GalleryHandle | null>(null)
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const app = createApp({
+      render: () =>
+        h(PhotoAlbum, {
+          ref: album,
+          photos: [makePhoto({ id: 'only' })],
+          lightbox: { transition: 'none' },
+        }),
+    })
+    app.mount(host)
+    await flushUi()
+    void album.value!.open(0)
+    await flushUi()
+
+    const buttons = [...document.body.querySelectorAll('.np-lightbox button')]
+    expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual(['Zoom', 'Close'])
+    expect(document.body.querySelector('.np-lightbox__counter')).toBeNull()
+    app.unmount()
+    host.remove()
+  })
+
   it('maps nested album-local indexes through stable photo ids', async () => {
     const canonical = [
       makePhoto({ id: 'before' }),

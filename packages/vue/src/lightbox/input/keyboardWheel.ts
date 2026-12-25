@@ -32,12 +32,20 @@ function isEditableKeyTarget(target: EventTarget | null) {
   )
 }
 
+/** The wheel scrolls a caption that is longer than its room, instead of zooming the photo. */
+function isScrollableCaption(target: EventTarget | null) {
+  const caption = target instanceof Element && target.closest('[data-np-motion="caption"]')
+  return !!caption && caption.scrollHeight > caption.clientHeight
+}
+
 /** Keyboard and wheel input are stateless with respect to pointer sessions. */
 export function createKeyboardWheelHandlers(config: KeyboardWheelConfig) {
   let lastWheelTime = 0
 
   function onWheel(event: WheelEvent) {
     if (!config.isOpen.value || config.animating.value) return
+    // A trackpad pinch arrives as a wheel with Ctrl; unhandled, it would zoom the whole page.
+    if (!event.ctrlKey && isScrollableCaption(event.target)) return
 
     const now = performance.now()
     const isTrackpad = Math.abs(event.deltaY) < 100 && Math.abs(event.deltaX) < 100

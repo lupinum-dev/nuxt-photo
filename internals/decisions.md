@@ -314,7 +314,7 @@
   and replaces its JavaScript with a Vite library build (`preserveModules`, one file per
   source module). Self-references (`@lupinum/vue-photo/viewer`, `/locales/*`) stay bare
   imports, so Nuxt still aliases them and the viewer stays a lazy chunk. The Nuxt module
-  generates the viewer host as an app component with `<style src>` blocks: a CSS import in a
+  generates the viewer host as an app component that imports the CSS: a CSS import in a
   compiled package module loads on the client but is missing from the server HTML of a deep
   link, because Nuxt inlines and links server styles only for components it compiles. The
   Vue package's `/viewer-structure` and `/viewer-themed` hosts (never released) are gone.
@@ -344,3 +344,9 @@
   starts the built server: pages are rendered on request, so there are no HTML files to read. On
   Vercel it checks only the assets. Ginko needs Nuxt 4.6, so `docs/` pins its own Nuxt; 4.6.1 is
   the newest that accepts the catalog's Vue 3.5.43, and two copies of Vue break the live demos.
+- **D41 (2026-12-24): The ready-made lightbox shows every caption in full.** A caption uses
+  all the room below its photo, at least `--np-caption-reserve`, and scrolls when it is longer.
+  Before, two lines were the end and nothing said so: a visitor could not reach the rest. The
+  photo does not shrink for a long caption, because photos in one gallery would then jump in
+  size. In the same change, the glow belongs to the theme (the structure CSS alone shows none),
+  and a single photo has no counter and no arrows.

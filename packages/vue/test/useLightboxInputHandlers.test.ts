@@ -201,6 +201,37 @@ describe('useLightboxInputHandlers', () => {
     expect(config.close).not.toHaveBeenCalled()
   })
 
+  it('lets the wheel scroll a caption longer than its room, and zooms for a pinch and elsewhere', () => {
+    const { config } = createGestureConfig(false)
+    const gestures = useLightboxInputHandlers(config)
+    const media = document.createElement('div')
+    media.innerHTML = '<div data-np-motion="caption"><p>Long text</p></div><img>'
+    media.addEventListener('wheel', gestures.onWheel)
+    const caption = media.querySelector('[data-np-motion]')!
+    Object.defineProperty(caption, 'clientHeight', { value: 104 })
+    Object.defineProperty(caption, 'scrollHeight', { value: 240 })
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1000)
+    const wheel = (target: Element, ctrlKey = false) => {
+      const event = new WheelEvent('wheel', {
+        deltaY: 120,
+        ctrlKey,
+        bubbles: true,
+        cancelable: true,
+      })
+      target.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+
+    expect(wheel(caption.querySelector('p')!)).toBe(false)
+    expect(config.applyWheelZoom).not.toHaveBeenCalled()
+    expect(wheel(media.querySelector('img')!)).toBe(true)
+    expect(config.applyWheelZoom).toHaveBeenCalledOnce()
+    now.mockReturnValue(2000)
+    expect(wheel(caption, true)).toBe(true)
+    expect(config.applyWheelZoom).toHaveBeenCalledTimes(2)
+    now.mockRestore()
+  })
+
   it('ignores global shortcuts from editable content', () => {
     const { config } = createGestureConfig(false)
     const gestures = useLightboxInputHandlers(config)
