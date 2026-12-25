@@ -111,6 +111,7 @@ describe('Nuxt photo providers', () => {
   it.each([
     ['/with%20space.jpg', '/with space.jpg'],
     ['/with%2520space.jpg', '/with%20space.jpg'],
+    ['/photo%20%231%3F.jpg', '/photo #1?.jpg'],
     ['/bad%escape.jpg', '/bad%escape.jpg'],
     ['https://example.com/with%20space.jpg', 'https://example.com/with%20space.jpg'],
     ['//example.com/with%20space.jpg', '//example.com/with%20space.jpg'],

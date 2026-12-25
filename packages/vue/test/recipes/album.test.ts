@@ -159,17 +159,19 @@ describe('bento lightbox order', () => {
     expect(document.querySelector('[data-np-active] .np-lightbox__caption')?.textContent).toContain(
       photos.find((photo) => photo.src === src)!.caption,
     )
-    // Each mounted slide carries its own photo's caption; only the active one is read out.
+    // Each mounted slide carries its own photo's caption; only the active slide is read out.
+    document.querySelector('[data-np-active] img')!.dispatchEvent(new Event('load'))
+    await flushUi()
     const slides = [...document.querySelectorAll<HTMLElement>('[data-np-slide]')]
-    expect(slides.length).toBeGreaterThan(0)
+    expect(slides.length).toBe(3)
     for (const slide of slides) {
       // Slides follow reading order, not `photos` order: find the photo by its image.
       const image = slide.querySelector('[data-np-slide-img]')!.getAttribute('src')
       const caption = slide.querySelector('.np-lightbox__caption')!
       expect(caption.textContent).toContain(photos.find((photo) => photo.src === image)!.caption)
-      expect(caption.getAttribute('aria-hidden')).toBe(
-        slide.hasAttribute('data-np-active') ? null : 'true',
-      )
+      const hidden = slide.hasAttribute('data-np-active') ? null : 'true'
+      expect(caption.getAttribute('aria-hidden')).toBe(hidden)
+      expect(slide.querySelector('[data-np-slide-zoom]')!.getAttribute('aria-hidden')).toBe(hidden)
     }
     await album.value!.close()
     await flushUi()

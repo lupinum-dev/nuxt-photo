@@ -2,9 +2,10 @@
 
 import { createSSRApp, h } from 'vue'
 import { renderToString } from '@vue/server-renderer'
-import { describe, expect, it } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import { makePhoto } from '@test-fixtures/photos'
 import { computeFramePlan, responsive } from '../../src/core/index'
+import { installPhotoConfig } from '../../src/config/install'
 import PhotoAlbum from '../../src/components/PhotoAlbum.vue'
 import Photo from '../../src/components/Photo.vue'
 import PhotoGroup from '../../src/components/PhotoGroup.vue'
@@ -174,6 +175,25 @@ describe('SSR', () => {
     expect(html).not.toContain('<dialog')
   })
 
+  it.each([
+    ['/trips?photo=ssr-2#ssr-3', true],
+    ['/trips#a?photo=ssr-2', false],
+    // Not valid URLs, but valid request paths: a visitor must not get an error page.
+    ['//?photo=ssr-2', true],
+    ['/trips??photo=ssr-2', false],
+    ['//', false],
+  ])('reads the open photo of a deep link from %s', async (initialUrl, open) => {
+    const app = createSSRApp({
+      render: () => h(PhotoAlbum, { photos, lightbox: { deepLink: true } }),
+    })
+    installPhotoConfig(app, {}, undefined, undefined, { initialUrl, teleportTarget: '#teleports' })
+    const context: { teleports?: Record<string, string> } = {}
+
+    await renderToString(app, context)
+
+    expect(context.teleports?.['#teleports']?.includes('<dialog') ?? false).toBe(open)
+  })
+
   it('PhotoGroup omits its closed shared-lightbox portal during SSR', async () => {
     const app = createSSRApp({
       render: () =>
@@ -227,6 +247,19 @@ describe('SSR', () => {
     expect(html).toContain('(width >= 1120px)')
     expect(html).not.toContain('320px')
   })
+})
+
+// Catches a misspelled type in the object form, which drew a broken frame without a word.
+it('names an unknown layout type and falls back to rows', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const render = (layout: unknown) =>
+    renderToString(createSSRApp({ render: () => h(PhotoAlbum, { photos, layout } as never) }))
+  try {
+    expect(await render({ type: 'cols' })).toBe(await render({ type: 'rows' }))
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('Unknown layout type "cols"'))
+  } finally {
+    warn.mockRestore()
+  }
 })
 
 describe('CSS-only album SSR', () => {

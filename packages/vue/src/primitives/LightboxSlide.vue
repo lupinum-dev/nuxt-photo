@@ -7,7 +7,13 @@
   >
     <div data-np-slide-effect :class="effectClass">
       <div data-np-slide-frame :class="frameClass" :style="frameStyle">
-        <div data-np-slide-zoom :class="zoomClass" :ref="ctx.setSlideZoomRef(index)">
+        <!-- A photo beside the open one is off the screen, so it is not read out either. -->
+        <div
+          data-np-slide-zoom
+          :class="zoomClass"
+          :ref="ctx.setSlideZoomRef(index)"
+          :aria-hidden="isActive ? undefined : 'true'"
+        >
           <slot
             v-if="$slots.default && showsContent"
             :photo="photo"
@@ -30,6 +36,7 @@
             :fetchpriority="isActive ? 'high' : 'low'"
             data-np-slide-img
             @load="ctx.onSlideImageLoad(index)"
+            @error="hasCustomContent || ctx.onSlideImageError(index)"
           />
         </div>
         <!-- The caption hangs under this photo inside its frame, outside the zoom: it moves and
@@ -60,7 +67,7 @@ import type { LightboxSlideSlotProps } from '../types/slots'
 import { useLightboxInject } from '../lightbox/inject'
 import PhotoImage from './PhotoImage.vue'
 
-defineSlots<{
+const slots = defineSlots<{
   default?: (props: LightboxSlideSlotProps) => unknown
   /** This photo's caption, rendered under its frame. */
   caption?: (props: { photo: ResolvedPhotoItem; index: number }) => unknown
@@ -85,6 +92,8 @@ const ctx = useLightboxInject('LightboxSlide')
 const resolveSlide = inject(LightboxSlideRendererKey, () => null)
 
 const slideRenderer = computed(() => resolveSlide(props.photo))
+// An inactive slide with custom content shows its photo. When that image fails, the content is still fine.
+const hasCustomContent = computed(() => !!slots.default || !!slideRenderer.value)
 // Only the active slide is read out and in the Tab order (`inert` on the others): focus in a caption
 // off the screen would drag the track.
 const isActive = computed(() => ctx.activeIndex.value === props.index)

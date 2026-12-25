@@ -8,5 +8,7 @@ export function photoParam(option: LightboxOptions['deepLink']) {
 /** The photo ID a page URL opens with, or null. */
 export function initialPhotoId(url: string | undefined, option: LightboxOptions['deepLink']) {
   const param = photoParam(option)
-  return url && param ? new URL(url, 'http://nuxt-photo.local').searchParams.get(param) : null
+  // Only the query is read: a visitor can request a path such as `//`, which is not a valid URL.
+  const query = url && /^[^?#]*(\?[^#]*)/.exec(url)?.[1]
+  return query && param ? new URLSearchParams(query).get(param) : null
 }

@@ -38,7 +38,10 @@ export default defineNuxtConfig({
 
 ## Quick start
 
+Put an image in `public/` and write its real pixel size. In a new project, `app/app.vue` must render `<NuxtPage />`.
+
 ```vue
+<!-- app/pages/gallery.vue -->
 <script setup lang="ts">
 import type { PhotoItem } from '@lupinum/nuxt-photo/app'
 

@@ -146,13 +146,11 @@ async function runFadeOpen(
     visual.fade(element, [0, 1], duration, signal, gate)
   const gate = createStartGate()
   const shell = Promise.all([current.overlay, ...chromeOf(current)].map(fade(gate)))
-  // A photo decoded by now fades in with the room; a slower one when it is ready.
+  // A photo decoded by now fades in with the room; a slower one when it is ready. One that
+  // cannot load shows its placeholder and the message, and leaves the stage to the next photo.
   const media = state.result
-    ? state.result.ok
-      ? fade(gate)(current.viewport)
-      : Promise.resolve()
-    : decode.then((result) => {
-        if (!result.ok) return
+    ? fade(gate)(current.viewport)
+    : decode.then(() => {
         const late = createStartGate()
         const fading = fade(late)(current.viewport)
         late.startNextFrame()
@@ -286,15 +284,13 @@ async function flyOpen(
   if (typeof current.transitionFrame?.animate === 'function')
     await wait(Math.max(0, now + plan.handoffMs - performance.now()), signal)
   else await decode
-  const earlyDecode = state.result
-  if (earlyDecode?.ok) {
+  if (state.result) {
     await Promise.all([flight, handoffToMedia(context, signal)])
     return
   }
   await flight
-  const result = earlyDecode ?? (await decode)
-  if (result.ok) await handoffToMedia(context, signal)
-  else visual.hideGhost()
+  await decode
+  await handoffToMedia(context, signal)
 }
 
 /** Run the open choreography while the coordinator retains cancellation and ownership. */

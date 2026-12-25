@@ -49,9 +49,7 @@ export async function readLocalImages(
       const path = require.resolve('sharp', { paths })
       sharp = (await import(pathToFileURL(path).href)).default
     } catch {
-      logger.warn(
-        'Local image previews need the optional sharp peer; no build-time placeholders were generated.',
-      )
+      /* Reported below, when there is an image to preview. */
     }
   }
   const cacheDir =
@@ -155,6 +153,10 @@ export async function readLocalImages(
     await mkdir(cacheDir, { recursive: true })
     await writeFile(cacheFile, JSON.stringify(nextCache))
   }
+  if (options.previews !== false && !sharp && Object.keys(dimensions).length)
+    logger.warn(
+      'Local image previews need the optional sharp peer; no build-time placeholders were generated.',
+    )
   if (unpreviewable.length)
     logger.warn(`Could not generate local image previews: ${unpreviewable.join(', ')}`)
   if (unreadable.length)

@@ -14,7 +14,7 @@ export function createLocalImageDimensionsResolver(
     let size = Object.hasOwn(dimensions, path) ? dimensions[path] : undefined
     if (!size) {
       try {
-        const decoded = decodeURI(path)
+        const decoded = decodeURIComponent(path)
         size = Object.hasOwn(dimensions, decoded) ? dimensions[decoded] : undefined
       } catch {
         /* Malformed URI escapes are unknown sources. */

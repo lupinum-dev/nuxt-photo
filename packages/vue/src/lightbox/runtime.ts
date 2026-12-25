@@ -139,7 +139,11 @@ export function useLightboxRuntimeState(
   const loadedSlides = ref(new Set<PhotoItem>())
   const prefetchedAround = ref(-1)
   const prefetched = new Set<string>()
-  const activeImageLoadFailed = ref(false)
+  /** Photos whose slide image did not load, by id: the message belongs to its photo. */
+  const failedSlides = ref(new Set<string>())
+  const activeImageLoadFailed = computed(
+    () => gallery.activeId.value !== null && failedSlides.value.has(gallery.activeId.value),
+  )
 
   const carousel = useCarousel(gallery, areaMetrics, frameAreaMetrics, {
     navigationMode: () => navigationMode.value,
@@ -300,7 +304,6 @@ export function useLightboxRuntimeState(
         } else if (lifecycleStatus.value === 'open') {
           if (carousel.activeIndex.value !== targetIndex) {
             carousel.goTo(targetIndex, true)
-            activeImageLoadFailed.value = false
             await prepareActiveSlide(true)
           }
         } else {
@@ -458,7 +461,9 @@ export function useLightboxRuntimeState(
     cancelTapTimer: gestures.cancelTapTimer,
     getThumbSrc: (photo: PhotoItem) => resolvePhotoImage(photo, 'thumb', config.value).src,
     setImageLoadFailed: (failed: boolean, error?: unknown) => {
-      activeImageLoadFailed.value = failed
+      const id = gallery.activeId.value
+      if (id !== null && failed) failedSlides.value.add(id)
+      else if (id !== null) failedSlides.value.delete(id)
       if (failed) devWarn('Active slide image failed to decode', error)
     },
     syncGeometry,
@@ -558,9 +563,14 @@ export function useLightboxRuntimeState(
       const photo = photos.value[index]
       if (photo) {
         loadedSlides.value.add(photo)
+        failedSlides.value.delete(photo.id)
         const image = resolvePhotoImage(photo, 'slide', config.value)
         prefetched.add(image.srcset ?? image.src)
       }
+    },
+    onSlideImageError: (index: number) => {
+      const photo = photos.value[index]
+      if (photo) failedSlides.value.add(photo.id)
     },
 
     onMediaPointerDown: gestures.onMediaPointerDown,
