@@ -332,6 +332,10 @@ test.describe('touch gestures: caption', () => {
 
     await setCaptionText(page, 'Short.')
     await expect(caption).toHaveCSS('touch-action', 'none')
+    // The browser applies a new touch-action to touches only after it has painted.
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    )
     await swipe(250)
     await expect(page.getByRole('dialog')).toHaveCount(0)
   })
