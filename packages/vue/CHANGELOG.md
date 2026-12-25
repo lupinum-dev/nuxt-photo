@@ -1,5 +1,33 @@
 # @lupinum/vue-photo
 
+## 1.2.0
+
+### Minor Changes
+
+- [#141](https://github.com/lupinum-dev/nuxt-photo/pull/141) [`f77c1a9`](https://github.com/lupinum-dev/nuxt-photo/commit/f77c1a93e44fe26ec6c7473ff1cbf3b83bbd227f) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Change `nuxtPhoto.lightbox.component` to load together with the lightbox code instead of on every page. A `defineAsyncComponent` wrapper around your component is no longer needed; existing wrappers still work. The styles of your component now load after the library's lightbox CSS, so your rule wins when both are equally specific.
+
+- [#142](https://github.com/lupinum-dev/nuxt-photo/pull/142) [`b4b0b6f`](https://github.com/lupinum-dev/nuxt-photo/commit/b4b0b6fd89b27759fc50a562134a319317b663de) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Change three defaults of the ready-made lightbox. A long caption is no longer cut after two lines: it scrolls when it needs more room than there is below its photo, also with the keyboard. To cut captions again, set all four properties on `.np-lightbox__label p`: `display: -webkit-box`, `-webkit-box-orient: vertical`, `-webkit-line-clamp` and `overflow: hidden`. The structure CSS alone no longer shows the glow; set `--np-ambient-opacity` to bring it back. A single photo has no counter and no arrows.
+
+- [#141](https://github.com/lupinum-dev/nuxt-photo/pull/141) [`f77c1a9`](https://github.com/lupinum-dev/nuxt-photo/commit/f77c1a93e44fe26ec6c7473ff1cbf3b83bbd227f) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Add a development warning when `Photo`, `PhotoAlbum` or `PhotoCarousel` gets a prop that was removed before 1.0: `item-class`, `slide-class`, `img-class`, `thumb-class`, `caption-class`, `controls-class`, `target-row-height` or `default-container-width`. Before, the prop had no effect and nothing said so. The warning names the new way to write it.
+
+### Patch Changes
+
+- [#147](https://github.com/lupinum-dev/nuxt-photo/pull/147) [`9b6460d`](https://github.com/lupinum-dev/nuxt-photo/commit/9b6460d1a6d46997d8435809c21002e9a3b0bec7) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix an error in the lightbox with the `download` tool when the `src` of a photo is not a valid URL.
+
+- [#141](https://github.com/lupinum-dev/nuxt-photo/pull/141) [`f77c1a9`](https://github.com/lupinum-dev/nuxt-photo/commit/f77c1a93e44fe26ec6c7473ff1cbf3b83bbd227f) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix an app-wide or per-gallery lightbox component that cannot load, for example while offline: the built-in lightbox opens instead of an empty one that locks the page. After a failed download of the lightbox code, the next open tries again. A deep link with an async component now waits for that component; before, the page was locked behind an invisible lightbox.
+
+- [#147](https://github.com/lupinum-dev/nuxt-photo/pull/147) [`9b6460d`](https://github.com/lupinum-dev/nuxt-photo/commit/9b6460d1a6d46997d8435809c21002e9a3b0bec7) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix `usePhotoFolder` for two kinds of files. A folder with `lake.jpg` and `lake.webp` stopped the page with a `duplicate-id` error; the second file now has the id `lake.webp`. The address of a photo with `#` or `?` in its file name was wrong; it now loads in development and from hosts that serve `public/` as files. The Node server of Nuxt itself cannot serve such names in production.
+
+- [#147](https://github.com/lupinum-dev/nuxt-photo/pull/147) [`9b6460d`](https://github.com/lupinum-dev/nuxt-photo/commit/9b6460d1a6d46997d8435809c21002e9a3b0bec7) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix screen readers reading the photos before and after the open one in the lightbox. Those photos are off the screen; now they are hidden from screen readers, like their captions.
+
+- [#147](https://github.com/lupinum-dev/nuxt-photo/pull/147) [`9b6460d`](https://github.com/lupinum-dev/nuxt-photo/commit/9b6460d1a6d46997d8435809c21002e9a3b0bec7) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix the lightbox for a photo that cannot load. After opening such a photo, the message "Image could not be loaded." and every photo after it stayed invisible until the lightbox closed. The message now shows with each photo that cannot load, and only there. In the included theme it has its own dark background, so it is readable on a light placeholder.
+
+- [#147](https://github.com/lupinum-dev/nuxt-photo/pull/147) [`9b6460d`](https://github.com/lupinum-dev/nuxt-photo/commit/9b6460d1a6d46997d8435809c21002e9a3b0bec7) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix a page with `deepLink` answering a request for the path `//` with an error page (status 500).
+
+- [#147](https://github.com/lupinum-dev/nuxt-photo/pull/147) [`9b6460d`](https://github.com/lupinum-dev/nuxt-photo/commit/9b6460d1a6d46997d8435809c21002e9a3b0bec7) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Change the notice about the optional `sharp` package: it appears only when `public/` contains an image.
+
+- [#147](https://github.com/lupinum-dev/nuxt-photo/pull/147) [`9b6460d`](https://github.com/lupinum-dev/nuxt-photo/commit/9b6460d1a6d46997d8435809c21002e9a3b0bec7) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix two messages for wrong input. A `width` or `height` that is text, as some CMSs return it, is now named as text. An unknown `type` in `:layout="{ type: '...' }"` warns and falls back to `rows`, as the short form already did.
+
 ## 1.1.2
 
 ### Patch Changes
