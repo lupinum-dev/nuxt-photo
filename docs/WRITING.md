@@ -65,8 +65,9 @@ detail.
 
 Headings name what the reader does or decides, such as "Share one lightbox
 across albums", so the table of contents works as a summary. Keep frontmatter
-`description` specific: search results and the Markdown version of the page show it,
-so name the capabilities on the page, such as fade, crossfade, captions, or Cloudinary.
+`description` specific: search results show it, and `llms.txt` shows it to agents to
+choose a page, so name the capabilities on the page, such as fade, crossfade, captions,
+or Cloudinary.
 When a page moves, add its old path to `$redirectFrom`.
 
 ## Write like Nuxt

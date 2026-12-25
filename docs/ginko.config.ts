@@ -40,8 +40,9 @@ export default defineSite({
   linkCheck: { anchors: 'error', redirected: 'error' },
   pages: { home: '/' },
   entries: { docs: '/docs/[slug]' },
-  // Addresses from before Ginko 0.19 that are not a page. A page names its own in `$redirectFrom`.
+  // `/docs`, and addresses from before Ginko 0.19 that are not a page. A page names its own in `$redirectFrom`.
   redirects: [
+    { from: '/docs', to: '/docs/introduction' },
     { from: '/raw/docs/reference.md', to: '/docs/reference.md' },
     { from: '/raw/docs/:section/:page', to: '/docs/:page' },
     { from: '/sitemap_index.xml', to: '/sitemap.xml' },

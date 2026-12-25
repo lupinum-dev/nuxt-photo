@@ -336,7 +336,7 @@
   unpinned alpha breaks CI without a change of ours. The folder endpoint imports `h3`, which
   Nuxt 5 runs through its Nitro 2 layer (warning `NUXT_B9003`); that layer goes in Nuxt 6. The
   word "preview" goes when Nuxt 5 is stable.
-- **D-NEXT (2026-12-25): The docs run on the current Ginko with flat pages.** The 0.4 docs
+- **D42 (2026-12-25): The docs run on the current Ginko with flat pages.** The 0.4 docs
   line is retired. Every old address stays: a page names its own in `$redirectFrom`, the rest
   is in `redirects` of `docs/ginko.config.ts`, because published packages link the old ones in
   error messages. A live example keeps its source in the agent Markdown, now through a small

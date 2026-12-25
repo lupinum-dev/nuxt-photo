@@ -36,6 +36,8 @@ export default defineNuxtConfig({
   },
   app: {
     head: {
+      // Search engines may show a large preview image.
+      meta: [{ name: 'robots', content: 'max-image-preview:large' }],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
         { rel: 'icon', type: 'image/png', sizes: '96x96', href: '/favicon-96x96.png' },

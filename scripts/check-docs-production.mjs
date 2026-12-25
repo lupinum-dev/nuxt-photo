@@ -73,6 +73,7 @@ async function checkServer() {
 
     // One address of each kind from before the docs were flat. Published packages link them.
     for (const { from, to, method } of [
+      { from: '/docs/', to: '/docs/introduction' },
       { from: '/docs/reference/photo-group', to: '/docs/photo-group' },
       { from: '/raw/docs/start/introduction.md', to: '/docs/introduction.md' },
       { from: '/raw/docs/reference.md', to: '/docs/reference.md' },
