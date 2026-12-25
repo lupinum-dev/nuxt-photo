@@ -1,5 +1,13 @@
 # @lupinum/nuxt-photo
 
+## 1.2.1
+
+### Patch Changes
+
+- [#149](https://github.com/lupinum-dev/nuxt-photo/pull/149) [`ae82c06`](https://github.com/lupinum-dev/nuxt-photo/commit/ae82c06c23ba28e5b19e3c9b643b7f8855dec338) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Change the preload hint of the first photo to a server-only plugin. With Nuxt 4.7, a page that does not set its own title or meta tags in the browser loads about 6 kB less JavaScript. The hint itself stays the same.
+- Updated dependencies []:
+  - @lupinum/vue-photo@1.2.1
+
 ## 1.2.0
 
 ### Minor Changes
