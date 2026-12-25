@@ -419,6 +419,9 @@ test('lightbox navigation hides unsupported tools and actions remain a full repl
   await expect(page.getByTestId('actions-slot')).toHaveAttribute('data-photo', 'feature-0')
   await expect(page.locator('.np-lightbox__tools')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Close', exact: true })).toHaveCount(0)
+  // A button without the library's class: a click that falls through to the photo closes the lightbox.
+  await page.getByRole('button', { name: 'Plain next' }).click()
+  await expect(page.getByTestId('actions-slot')).toHaveAttribute('data-photo', 'feature-1')
   await page.getByTestId('actions-slot').click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })

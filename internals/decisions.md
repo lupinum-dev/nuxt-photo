@@ -336,12 +336,6 @@
   unpinned alpha breaks CI without a change of ours. The folder endpoint imports `h3`, which
   Nuxt 5 runs through its Nitro 2 layer (warning `NUXT_B9003`); that layer goes in Nuxt 6. The
   word "preview" goes when Nuxt 5 is stable.
-- **D41 (2026-12-24): The ready-made lightbox shows every caption in full.** A caption uses
-  all the room below its photo, at least `--np-caption-reserve`, and scrolls when it is longer.
-  Before, two lines were the end and nothing said so: a visitor could not reach the rest. The
-  photo does not shrink for a long caption, because photos in one gallery would then jump in
-  size. In the same change, the glow belongs to the theme (the structure CSS alone shows none),
-  and a single photo has no counter and no arrows.
 - **D42 (2026-12-25): The docs run on the current Ginko with flat pages.** The 0.4 docs
   line is retired. Every old address stays: a page names its own in `$redirectFrom`, the rest
   is in `redirects` of `docs/ginko.config.ts`, because published packages link the old ones in
@@ -350,3 +344,9 @@
   starts the built server: pages are rendered on request, so there are no HTML files to read. On
   Vercel it checks only the assets. Ginko needs Nuxt 4.6, so `docs/` pins its own Nuxt; 4.6.1 is
   the newest that accepts the catalog's Vue 3.5.43, and two copies of Vue break the live demos.
+- **D41 (2026-12-24): The ready-made lightbox shows every caption in full.** A caption uses
+  all the room below its photo, at least `--np-caption-reserve`, and scrolls when it is longer.
+  Before, two lines were the end and nothing said so: a visitor could not reach the rest. The
+  photo does not shrink for a long caption, because photos in one gallery would then jump in
+  size. In the same change, the glow belongs to the theme (the structure CSS alone shows none),
+  and a single photo has no counter and no arrows.

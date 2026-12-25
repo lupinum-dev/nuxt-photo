@@ -346,6 +346,15 @@ test('Tab reaches a long caption, and never one of a photo off the screen', asyn
   const caption = page.locator('[data-np-active] .np-lightbox__caption')
   await expect(caption).toHaveCSS('opacity', '1')
   await expect(page.locator('.np-lightbox__caption')).toHaveCount(3)
+  // A link in each caption: only the one of the open photo takes part in the Tab order.
+  await page.locator('.np-lightbox__caption').evaluateAll((captions) => {
+    for (const element of captions) element.insertAdjacentHTML('beforeend', '<a href="#x">More</a>')
+  })
+  await expect(page.getByRole('link', { name: 'More' })).toHaveCount(1)
+  // The box keeps its size while the text grows.
+  await setCaptionText(page, 'Short.')
+  await caption.evaluate((el) => el.style.setProperty('height', '90px'))
+  await expect(caption).not.toHaveAttribute('tabindex')
   await setCaptionText(page, 'A long story about this photo. '.repeat(60))
   await expect(caption).toHaveAttribute('tabindex', '0')
 
@@ -354,6 +363,8 @@ test('Tab reaches a long caption, and never one of a photo off the screen', asyn
   await expect(caption).toBeFocused()
   await page.keyboard.press('ArrowDown')
   await expect.poll(() => caption.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
+  await page.keyboard.press('Tab')
+  await expect(page.locator('[data-np-active]').getByRole('link', { name: 'More' })).toBeFocused()
   await page.keyboard.press('Tab')
   expect(await page.evaluate(() => document.activeElement?.closest('[data-np-slide]'))).toBeNull()
 })

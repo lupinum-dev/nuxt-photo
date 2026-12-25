@@ -93,6 +93,41 @@ it('opens a deep link once a wrapped component has loaded', async () => {
   history.replaceState(null, '', location.pathname)
 })
 
+// Catches a shared link that opens another photo, or an empty lightbox, because the list was sorted
+// or filtered while the lightbox component loaded.
+it.each([
+  ['opens the linked photo after the photos changed their order', ['second', 'first'], 'second'],
+  ['stays closed when the linked photo is gone', ['first'], undefined],
+])('%s', async (_case, after, expected) => {
+  history.replaceState(null, '', '?photo=second')
+  let load = (_component: Component) => {}
+  app.component = defineAsyncComponent(() => new Promise<Component>((resolve) => (load = resolve)))
+  const photo = (id: string) => makePhoto({ id, src: `/${id}.jpg` })
+  const photos = ref([photo('first'), photo('second')])
+  const vueApp = createApp({
+    render: () =>
+      h(PhotoAlbum, { photos: photos.value, lightbox: { deepLink: true, transition: 'none' } }),
+  })
+  const errors: unknown[] = []
+  vueApp.config.errorHandler = (error) => errors.push(error)
+  vueApp.mount(document.body.appendChild(document.createElement('div')))
+  await flushUi()
+  photos.value = after.map(photo)
+  await flushUi()
+  load(named('wrapped'))
+  await flushUi()
+  document.body
+    .querySelectorAll('.np-lightbox img')
+    .forEach((image) => image.dispatchEvent(new Event('load')))
+  await flushUi()
+
+  expect(errors).toEqual([])
+  expect(Boolean(document.body.querySelector('.np-lightbox'))).toBe(Boolean(expected))
+  if (expected) expect(new URL(location.href).searchParams.get('photo')).toBe(expected)
+  vueApp.unmount()
+  history.replaceState(null, '', '/')
+})
+
 // Catches a gallery that stays dead after one failed download of the viewer.
 it('loads the viewer again on the next open after a failed download', async () => {
   app.component = null

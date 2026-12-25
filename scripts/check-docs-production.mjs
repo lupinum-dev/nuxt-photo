@@ -28,11 +28,15 @@ async function checkServer() {
       })
   })
   const origin = `http://127.0.0.1:${port}`
+  // Nitro can listen on a socket or TLS when NITRO_* says so; force plain HTTP on our port.
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(([name]) => !name.startsWith('NITRO_')),
+  )
   const child = spawn(
     process.execPath,
     [fileURLToPath(new URL('.output/server/index.mjs', docs))],
     {
-      env: { ...process.env, NITRO_PORT: String(port), NITRO_HOST: '127.0.0.1' },
+      env: { ...env, NITRO_PORT: String(port), NITRO_HOST: '127.0.0.1' },
       stdio: 'inherit',
     },
   )

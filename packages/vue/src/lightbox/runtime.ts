@@ -488,7 +488,10 @@ export function useLightboxRuntimeState(
     try {
       if (options.ready) await options.ready
       // The visitor may have closed the server-rendered lightbox while its component loaded.
-      if (lifecycleStatus.value === 'opening') await open(initialIndex, null, true)
+      if (lifecycleStatus.value !== 'opening') return
+      // The photos may have a new order now. Without the linked one, the watcher closed already.
+      const index = photos.value.findIndex((photo) => photo.id === initialId)
+      await open(index, null, true)
     } finally {
       initialOpening.value = false
     }

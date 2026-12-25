@@ -1,5 +1,15 @@
 # @lupinum/nuxt-photo
 
+## 1.1.2
+
+### Patch Changes
+
+- [#144](https://github.com/lupinum-dev/nuxt-photo/pull/144) [`be07d92`](https://github.com/lupinum-dev/nuxt-photo/commit/be07d921887bf478ff2e2e906748f2afe366eac0) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix your own buttons in the lightbox slots `actions` and `counter`: they react to mouse clicks again. Before, a click went through to the photo and closed the lightbox. The same applies to your own buttons in the `controls` slot of `PhotoCarousel`.
+  
+  If one of your elements directly in these slots must let clicks through, a Tailwind 4 class now needs the important form, `pointer-events-none!`, because the styles of the viewer are not in a cascade layer.
+- Updated dependencies [[`be07d92`](https://github.com/lupinum-dev/nuxt-photo/commit/be07d921887bf478ff2e2e906748f2afe366eac0)]:
+  - @lupinum/vue-photo@1.1.2
+
 ## 1.1.1
 
 ### Patch Changes
