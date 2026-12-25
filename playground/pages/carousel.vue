@@ -55,6 +55,10 @@
     <section class="demo">
       <h2 class="demo__title">With custom slide slot</h2>
       <PhotoCarousel :photos="photos.slice(0, 4)" :controls="['arrows']">
+        <template #controls="{ goToNext, selectedIndex }">
+          <button type="button" @click="goToNext()">Plain next</button>
+          <span data-testid="plain-index">{{ selectedIndex }}</span>
+        </template>
         <template #slide="{ photo, selected }">
           <div class="custom-slide">
             <img :src="photo.src" :alt="photo.alt" class="custom-slide__img" />
