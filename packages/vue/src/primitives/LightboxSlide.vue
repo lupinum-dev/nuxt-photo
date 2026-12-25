@@ -2,7 +2,13 @@
   <div :data-np-slide="index" :data-np-active="isActive || undefined" v-bind="$attrs">
     <div data-np-slide-effect :class="effectClass">
       <div data-np-slide-frame :class="frameClass" :style="frameStyle">
-        <div data-np-slide-zoom :class="zoomClass" :ref="ctx.setSlideZoomRef(index)">
+        <!-- A photo beside the open one is off the screen, so it is not read out either. -->
+        <div
+          data-np-slide-zoom
+          :class="zoomClass"
+          :ref="ctx.setSlideZoomRef(index)"
+          :aria-hidden="isActive ? undefined : 'true'"
+        >
           <slot
             v-if="$slots.default && showsContent"
             :photo="photo"
