@@ -25,6 +25,7 @@
             :fetchpriority="isActive ? 'high' : 'low'"
             data-np-slide-img
             @load="ctx.onSlideImageLoad(index)"
+            @error="ctx.onSlideImageError(index)"
           />
         </div>
         <!-- The caption hangs under this photo inside its frame, outside the zoom: it moves and

@@ -50,7 +50,7 @@ type LightboxRuntimeState = {
   zoomAllowed: ComputedRef<boolean>
   animating: Ref<boolean>
   hiddenThumbnailId: Ref<string | null>
-  activeImageLoadFailed: Ref<boolean>
+  activeImageLoadFailed: ComputedRef<boolean>
   uiVisible: Ref<boolean>
   stageMounted: Ref<boolean>
   activeImagePending: Ref<boolean>
@@ -66,6 +66,7 @@ type LightboxRuntimeState = {
   frameVars: ComputedRef<Record<string, string>>
   isSlideMediaMounted: (index: number) => boolean
   onSlideImageLoad: (index: number) => void
+  onSlideImageError: (index: number) => void
   isSlideLeaving: (index: number) => boolean
 }
 

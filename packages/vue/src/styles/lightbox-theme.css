@@ -110,8 +110,15 @@
   color: var(--np-caption-color);
 }
 
+/* A chip of its own colours: the placeholder of the missing photo behind it can be light. */
 .np-lightbox__fallback {
-  color: rgba(244, 243, 240, 0.78);
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: rgb(22, 22, 25);
+  color: #f4f3f0;
   font-size: 14px;
 }
 

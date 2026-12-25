@@ -143,3 +143,46 @@ it('shows the tools for a photo whose src is not a URL', async () => {
   expect(errorHandler).not.toHaveBeenCalled()
   vueApp.unmount()
 })
+
+// Catches a photo that cannot load leaving every photo after it invisible, and its message staying
+// on top of them.
+it('shows the message only with the photo that cannot load', async () => {
+  app.component = null
+  const album = ref<GalleryHandle | null>(null)
+  const active = ref<string | null>(null)
+  const photos = ['broken', 'good'].map((id) => makePhoto({ id }))
+  const vueApp = createApp({
+    render: () =>
+      h(PhotoAlbum, {
+        ref: album,
+        photos,
+        active: active.value ?? undefined,
+        lightbox: { transition: 'fade' },
+      }),
+  })
+  vueApp.mount(document.body.appendChild(document.createElement('div')))
+  await flushUi()
+
+  const opening = album.value!.open(0)
+  await flushUi()
+  const box = document.body.querySelector('.np-lightbox')!
+  const slideImage = () => box.querySelector('[data-np-active] [data-np-slide-img]')!
+  slideImage().dispatchEvent(new Event('error'))
+  await opening
+  await flushUi()
+  expect(box.querySelector<HTMLElement>('.np-lightbox__media')!.style.opacity).toBe('1')
+  expect(box.querySelector('.np-lightbox__fallback')).not.toBeNull()
+
+  active.value = 'good'
+  await flushUi()
+  slideImage().dispatchEvent(new Event('load'))
+  await flushUi()
+  expect(box.querySelector('.np-lightbox__fallback')).toBeNull()
+
+  active.value = 'broken'
+  await flushUi()
+  slideImage().dispatchEvent(new Event('error'))
+  await flushUi()
+  expect(box.querySelector('.np-lightbox__fallback')).not.toBeNull()
+  vueApp.unmount()
+})
