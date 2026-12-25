@@ -307,8 +307,31 @@ function runNuxtConsumer(rootDir, artifactByName, rootManifest, catalog) {
     [
       'export default defineNuxtConfig({',
       "  modules: ['@lupinum/nuxt-photo'],",
-      "  nuxtPhoto: { css: 'all', lightbox: { deepLink: true } },",
+      "  nuxtPhoto: { css: 'all', lightbox: { deepLink: true, component: '~/app-lightbox.ts' } },",
       '})',
+      '',
+    ].join('\n'),
+  )
+  // The app's own lightbox, behind the async wrapper sites wrote before the module loaded it lazily.
+  writeFileSync(
+    join(consumerDir, 'app-lightbox.ts'),
+    [
+      "import { defineAsyncComponent } from 'vue'",
+      '',
+      "export default defineAsyncComponent(() => import('./AppLightbox.vue'))",
+      '',
+    ].join('\n'),
+  )
+  writeFileSync(
+    join(consumerDir, 'AppLightbox.vue'),
+    [
+      '<script setup lang="ts">',
+      "import { Lightbox } from '@lupinum/nuxt-photo/app'",
+      '</script>',
+      '',
+      '<template>',
+      '  <Lightbox class="app-lightbox" />',
+      '</template>',
       '',
     ].join('\n'),
   )
@@ -391,6 +414,7 @@ function runNuxtConsumer(rootDir, artifactByName, rootManifest, catalog) {
       existsSync(join(consumerDir, '.output', 'server', 'index.mjs')),
       'Nuxt-only packed consumer did not produce a server build.',
     )
+    run('node', [join(rootDir, 'scripts/lib/open-first-photo.mjs'), '.app-lightbox'], consumerDir)
     // The build bundles the Vue package; only the dev server loads it from node_modules.
     run(
       'node',

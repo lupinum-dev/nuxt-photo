@@ -90,3 +90,15 @@ export function assertRegistryDependencies(manifest) {
     }
   }
 }
+
+/**
+ * A comment beside the root element compiles to a fragment with Vue's development patch flag
+ * (2048, and 64 for a stable fragment). Production apps drop the class and listeners set on it.
+ */
+export function assertNoCommentFragments(code, label) {
+  assert(
+    !/\],\s*2112\b/.test(code),
+    `${label} contains a component with a template comment beside its root element (patch flag 2112). ` +
+      'Compile templates with `comments: false`.',
+  )
+}

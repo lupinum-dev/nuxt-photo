@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 import { containsLocalFilesystemPath } from './lib/local-reference.mjs'
 import {
+  assertNoCommentFragments,
   assertPackedManifestParity,
   assertRegistryDependencies,
   assertSafeLifecycleScripts,
@@ -171,6 +172,9 @@ function inspectPackage(pkg, tarballPath) {
         !containsLocalFilesystemPath(content, rootDir),
         `${pkg.name} packed file contains a local filesystem path: ${file}`,
       )
+    }
+    if (/\.[cm]?js$/i.test(file)) {
+      assertNoCommentFragments(readFileSync(file, 'utf8'), `${pkg.name} ${file}`)
     }
     if (/\.(?:[cm]?js|css|d\.[cm]?ts|vue)$/i.test(file)) {
       inspectSourceMaps(file, unpackedPackage)
