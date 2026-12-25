@@ -91,8 +91,8 @@
   opacity: 0;
 }
 
-.np-lightbox__counter,
-.np-lightbox__tools {
+/* The bar lets clicks through to the photo, its content does not, also when an app fills the slots. */
+:where(.np-lightbox__topbar, .np-lightbox__actions) > * {
   pointer-events: auto;
 }
 

@@ -3,7 +3,8 @@
     <template #tools="{ photo, index }">
       <span data-testid="tools-slot" :data-photo="photo?.id" :data-index="index" />
     </template>
-    <template v-if="replaceActions" #actions="{ activePhoto, close }">
+    <template v-if="replaceActions" #actions="{ activePhoto, close, next }">
+      <button type="button" @click="next">Plain next</button>
       <button
         class="np-lightbox__btn"
         data-testid="actions-slot"

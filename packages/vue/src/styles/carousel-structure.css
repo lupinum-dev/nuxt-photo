@@ -52,7 +52,8 @@
   padding: 0 0.5rem;
 }
 
-.np-carousel__arrow {
+/* The layer lets swipes through to the photo; buttons take clicks, also an app's own in the `controls` slot. */
+:where(.np-carousel__controls) > * {
   pointer-events: auto;
 }
 
