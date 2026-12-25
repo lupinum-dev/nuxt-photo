@@ -186,6 +186,14 @@ test('hiding arrows via control removes them from the DOM', async ({ page }) => 
   await expect(carousel.locator('.np-carousel__arrow')).toHaveCount(0)
 })
 
+// Catches a button of the app in the `controls` slot that the mouse cannot reach: it has no class of the library.
+test('a plain button in the controls slot takes clicks', async ({ page }) => {
+  await stubImageRequests(page)
+  await gotoPlayground(page, '/carousel')
+  await page.getByRole('button', { name: 'Plain next' }).click()
+  await expect(page.getByTestId('plain-index')).toHaveText('1')
+})
+
 // Catches carousel defaults that beat a variable the app's stylesheet set before them.
 test('app CSS that loads before the carousel CSS keeps its variables', async ({ page }) => {
   await stubImageRequests(page)
