@@ -73,7 +73,7 @@ export default defineConfig({
     trailingComma: 'all',
   },
   lint: {
-    ignorePatterns: [...ignoredGeneratedPaths, 'docs/server/routes/raw/**'],
+    ignorePatterns: ignoredGeneratedPaths,
     options: {
       typeAware: true,
       // TypeScript-Go does not understand Vue SFC modules or Nuxt-generated

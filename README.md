@@ -127,9 +127,9 @@ Nuxt applications normally install only `@lupinum/nuxt-photo`.
 
 ## Documentation
 
-Read the [Nuxt Photo documentation](https://nuxt-photo.lupinum.com). Start with [Get started](https://nuxt-photo.lupinum.com/docs/start/get-started).
+Read the [Nuxt Photo documentation](https://nuxt-photo.lupinum.com). Start with [Get started](https://nuxt-photo.lupinum.com/docs/get-started).
 
-Working with a coding agent? The package ships its docs for the installed version; follow **Agent setup** in the [package README](./packages/nuxt/README.md#agent-setup). [AI coding agents](https://nuxt-photo.lupinum.com/docs/start/ai-agents) lists every option.
+Working with a coding agent? The package ships its docs for the installed version; follow **Agent setup** in the [package README](./packages/nuxt/README.md#agent-setup). [AI coding agents](https://nuxt-photo.lupinum.com/docs/ai-agents) lists every option.
 
 The changelogs of [`@lupinum/nuxt-photo`](./packages/nuxt/CHANGELOG.md) and [`@lupinum/vue-photo`](./packages/vue/CHANGELOG.md) record release changes.
 

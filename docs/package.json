@@ -5,22 +5,28 @@
   "scripts": {
     "dev": "nuxi dev",
     "types:prepare": "nuxi prepare",
-    "generate": "nuxi generate",
     "build": "nuxi build && node ../scripts/check-docs-production.mjs",
+    "check": "nuxi prepare && ginko check",
     "preview": "nuxi preview",
     "typecheck": "nuxi prepare && vue-tsc -p .nuxt/tsconfig.app.json --noEmit"
   },
   "dependencies": {
-    "@lupinum/ginko-content": "1.0.0-beta.9",
-    "@lupinum/ginko-docs": "0.4.0-rc.11",
+    "@lupinum/ginko": "0.19.2",
+    "@lupinum/ginko-components": "0.19.2",
+    "@lupinum/ginko-content": "0.19.2",
+    "@lupinum/ginko-docs": "0.19.2",
+    "@lupinum/ginko-i18n": "0.19.2",
     "@lupinum/nuxt-photo": "workspace:*",
-    "nuxt": "catalog:",
-    "vue": "catalog:",
-    "vue-router": "5.3.1"
+    "@nuxt/image": "2.0.0",
+    "@tailwindcss/vite": "4.3.3",
+    "nuxt": "4.6.1",
+    "sharp": "0.35.5",
+    "tailwindcss": "4.3.3",
+    "vue": "catalog:"
   },
   "devDependencies": {
     "nuxt-photo-demo": "workspace:*",
-    "shiki": "4.5.0",
+    "shiki": "4.6.0",
     "vite": "catalog:",
     "vue-tsc": "catalog:"
   }

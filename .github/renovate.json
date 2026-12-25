@@ -20,7 +20,7 @@
     },
     {
       "groupName": "Ginko docs",
-      "matchPackageNames": ["@lupinum/ginko-content", "@lupinum/ginko-docs"]
+      "matchPackageNames": ["@lupinum/ginko", "@lupinum/ginko-**"]
     },
     {
       "description": "The Embla packages are an exact prerelease tuple.",
