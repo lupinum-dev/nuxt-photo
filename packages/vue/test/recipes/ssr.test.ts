@@ -2,7 +2,7 @@
 
 import { createSSRApp, h } from 'vue'
 import { renderToString } from '@vue/server-renderer'
-import { describe, expect, it } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import { makePhoto } from '@test-fixtures/photos'
 import { computeFramePlan, responsive } from '../../src/core/index'
 import { installPhotoConfig } from '../../src/config/install'
@@ -246,6 +246,19 @@ describe('SSR', () => {
     expect(html).toContain('(width >= 1120px)')
     expect(html).not.toContain('320px')
   })
+})
+
+// Catches a misspelled type in the object form, which drew a broken frame without a word.
+it('names an unknown layout type and falls back to rows', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const render = (layout: unknown) =>
+    renderToString(createSSRApp({ render: () => h(PhotoAlbum, { photos, layout } as never) }))
+  try {
+    expect(await render({ type: 'cols' })).toBe(await render({ type: 'rows' }))
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('Unknown layout type "cols"'))
+  } finally {
+    warn.mockRestore()
+  }
 })
 
 describe('CSS-only album SSR', () => {

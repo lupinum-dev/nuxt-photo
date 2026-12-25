@@ -144,7 +144,7 @@ function validatePhoto<TMeta extends object>(
           id,
           value == null
             ? `photo "${String(id ?? '')}" has no ${field}; pass width and height, or in Nuxt use localImages / usePhotoFolder for files in public/`
-            : `photo "${String(id ?? '')}" has invalid ${field} ${String(value)}; use the real pixel ${field} of the image file`,
+            : `photo "${String(id ?? '')}" has invalid ${field} ${typeof value === 'string' ? `"${value}" (a string, not a number)` : String(value)}; use the real pixel ${field} of the image file`,
           value != null,
         ),
       )

@@ -186,9 +186,9 @@ const endRef = useAlbumEndReached(
 
 const normalizedLayout = computed<AlbumLayout<TMeta>>(() => {
   const raw = props.layout
-  if (typeof raw === 'object') return raw
-  if (isLayoutType(raw)) return { type: raw } as AlbumLayout<TMeta>
-  devWarn(`Unknown layout type "${raw}", falling back to "rows"`)
+  const type = typeof raw === 'object' ? raw.type : raw
+  if (isLayoutType(type)) return typeof raw === 'object' ? raw : ({ type } as AlbumLayout<TMeta>)
+  devWarn(`Unknown layout type "${type}", falling back to "rows"`)
   return { type: 'rows' }
 })
 

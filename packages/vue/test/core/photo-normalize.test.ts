@@ -133,6 +133,15 @@ describe('photo normalization', () => {
     ).toThrow(`field "${field}" must be a string`)
   })
 
+  // A CMS often returns numbers as text; `invalid width 100` alone would look right to its reader.
+  it('says when a dimension is a string', () => {
+    expect(() =>
+      normalizePhotos([{ id: 'cms', src: '/x.jpg', width: '100' as never, height: 10 }], {
+        owner: 'PhotoAlbum',
+      }),
+    ).toThrow('invalid width "100" (a string, not a number)')
+  })
+
   it.each([Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, -1])(
     'rejects non-finite or negative dimensions',
     (width) => {
