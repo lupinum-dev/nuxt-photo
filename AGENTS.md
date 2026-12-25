@@ -28,7 +28,7 @@ starts the playground; `pnpm docs:dev` starts the documentation app. `pnpm verif
   floors and current versions, and check conflicting sibling resolution.
   Fixture setup and missing output are failures, never silent skips.
 - Versions, exports, commands and dependency policy belong in their manifests.
-  Keep pnpm's 24-hour quarantine; there is no scope-wide exemption.
+  Keep pnpm's 24-hour quarantine; only our own `@lupinum/*` scope is excluded.
 - Do not edit generated `dist`, `release`, `.nuxt` or `.output` by hand.
   Tarball dependencies belong only in disposable test consumers.
 - Publication uses `release.yml`, the protected `npm` environment and trusted
