@@ -650,8 +650,10 @@ describe('nuxt-photo module', () => {
     expectNoImagePlugin()
     hasNuxtModule.mockReturnValue(true)
     nuxt.callHook('modules:done')
-    expect(addPlugin).toHaveBeenCalledOnce()
-    expect(addPlugin).toHaveBeenCalledWith({ src: '/resolved/./runtime/plugin' }, { append: true })
+    expect(addPlugin.mock.calls).toEqual([
+      [{ src: '/resolved/./runtime/preload-plugin', mode: 'server' }, { append: true }],
+      [{ src: '/resolved/./runtime/plugin' }, { append: true }],
+    ])
   })
 
   it('falls back to native when @nuxt/image is not installed (auto mode)', async () => {

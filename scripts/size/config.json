@@ -39,7 +39,7 @@
     },
     "album-eager": {
       "label": "album, before interaction",
-      "_comment": "What an album page loads before the viewer chunk: the client entry, its static imports and CSS. The fixture sets an app-wide lightbox component, which must load with the viewer and not count here. Mostly the seven album layouts, photo validation, PhotoImage and the album labels. Measured 19,477 B (2026-11-15); limit = measured + 5%, rounded up to 10 B.",
+      "_comment": "What an album page loads before the viewer chunk: the client entry, its static imports and CSS. The fixture sets an app-wide lightbox component, which must load with the viewer and not count here. Mostly the seven album layouts, photo validation, PhotoImage and the album labels. Measured 19,477 B (2026-11-15); limit = measured + 5%, rounded up to 10 B. With Nuxt 4.7 it also fails when browser code imports useHead, which Nuxt otherwise loads later.",
       "brotliDeltaLimit": 20460
     }
   }
