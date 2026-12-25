@@ -43,7 +43,7 @@ const carouselPhotos = demoPhotos.slice(4, 10)
     <div class="docs-landing-inner">
       <section class="photo-hero">
         <div>
-          <p class="photo-eyebrow">Nuxt Photo 1.0</p>
+          <p class="photo-eyebrow">Open source by Lupinum</p>
           <h1>{{ data.title }}</h1>
           <p class="photo-hero-lead">{{ data.description }}</p>
           <div class="photo-hero-links">
