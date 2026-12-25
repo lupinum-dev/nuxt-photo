@@ -42,11 +42,13 @@ import { useCollectionLightbox } from './shared/useCollectionLightbox'
 import CarouselLayout from './photo-carousel/CarouselLayout.vue'
 import { providePhotoConfig, type LightboxOptions, type PhotoProvider } from '../config'
 import { useRecipePhotos } from './shared/useRecipePhotos'
+import { warnOnRemovedProps } from '../internal/removedProps'
 
 import type { PhotoUi, CarouselControl } from '../types/ui'
 import { useRecipeLightbox } from './shared/useRecipeLightbox'
 
 defineOptions({ inheritAttrs: false })
+warnOnRemovedProps('PhotoCarousel')
 
 defineSlots<{
   slide?: (props: CarouselSlideSlotProps<TMeta>) => unknown

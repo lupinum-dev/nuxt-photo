@@ -84,6 +84,7 @@ import { devWarn } from '../core/env'
 import { useCollectionLightbox } from './shared/useCollectionLightbox'
 import { useAlbumEndReached } from './photo-album/endReached'
 import { useRecipePhotos } from './shared/useRecipePhotos'
+import { warnOnRemovedProps } from '../internal/removedProps'
 
 // Generated layout CSS is trusted internal output. innerHTML preserves `<` and
 // `>` range operators identically in SSR output and during client hydration.
@@ -93,6 +94,7 @@ const ContainerQueryStyle = defineComponent({
 })
 
 defineOptions({ inheritAttrs: false })
+warnOnRemovedProps('PhotoAlbum')
 
 defineSlots<{
   thumbnail?: (props: {

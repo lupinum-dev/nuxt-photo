@@ -24,6 +24,8 @@ export type ProvideLightboxParts<TMeta extends object> = {
   thumbnailFor?: (id: string) => HTMLElement | null
   /** The identity store of the group that owns this lightbox. */
   gallery?: GalleryRuntime
+  /** Resolves once the lightbox component is there; a deep link opens only then. */
+  ready?: Promise<void>
 }
 
 export type ProvidedLightbox<TMeta extends object> = LightboxProviderController<TMeta> & {
@@ -52,6 +54,7 @@ export function provideLightbox<TMeta extends object = Readonly<Record<string, u
   const ctx = useLightboxRuntimeState(photos, {
     thumbnailFor: parts.thumbnailFor,
     gallery: parts.gallery,
+    ready: parts.ready,
   })
 
   // Provide the shared lightbox context plus custom slide resolution.
