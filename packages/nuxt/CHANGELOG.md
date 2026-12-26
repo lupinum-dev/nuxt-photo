@@ -1,5 +1,15 @@
 # @lupinum/nuxt-photo
 
+## 1.2.2
+
+### Patch Changes
+
+- [#151](https://github.com/lupinum-dev/nuxt-photo/pull/151) [`ee17e1e`](https://github.com/lupinum-dev/nuxt-photo/commit/ee17e1effb15a2fcff9e4ae47436ac00cd30086a) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix photo folders and `localImages` listing images that Nuxt leaves out of the build, such as files with a `-` prefix or in `.nuxtignore`. Albums no longer show a broken photo for them.
+
+- [#151](https://github.com/lupinum-dev/nuxt-photo/pull/151) [`ee17e1e`](https://github.com/lupinum-dev/nuxt-photo/commit/ee17e1effb15a2fcff9e4ae47436ac00cd30086a) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix the first click on a photo when the page address has a link to a photo that loaded later: the gallery opened or reported the linked photo instead of the clicked one.
+- Updated dependencies [[`ee17e1e`](https://github.com/lupinum-dev/nuxt-photo/commit/ee17e1effb15a2fcff9e4ae47436ac00cd30086a)]:
+  - @lupinum/vue-photo@1.2.2
+
 ## 1.2.1
 
 ### Patch Changes
