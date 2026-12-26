@@ -32,6 +32,8 @@ describe('local public image dimensions', async () => {
     const payload = JSON.stringify(JSON.parse(rawPayload!))
     expect(payload).toContain('nested/constructor')
     expect(payload).toContain('nested/photo')
+    // Nuxt does not publish files with its ignore prefix, so an album would show a broken photo.
+    expect(payload).not.toContain('draft')
     expect(payload).not.toContain('oriented.jpg')
     expect(payload).not.toContain('with space.png')
     expect(payload).toContain('data:image/webp;base64,')

@@ -14,6 +14,7 @@ import {
   hasNuxtModule,
   useLogger,
   useNitro,
+  isIgnored,
 } from '@nuxt/kit'
 import type { NuxtModule } from '@nuxt/schema'
 import { NUXT_PHOTO_DEFAULTS, validateNuxtPhotoOptions, type NuxtPhotoOptions } from './options'
@@ -181,6 +182,7 @@ export default defineNuxtModule<NuxtPhotoOptions>({
     let manifest = await readLocalImages(publicDir, logger, {
       rootDir: nuxt.options.rootDir,
       clientManifest: options.localImages,
+      isIgnored,
     })
     addServerTemplate({
       filename: '#nuxt-photo-folders',
@@ -219,6 +221,7 @@ export default defineNuxtModule<NuxtPhotoOptions>({
           manifest = await readLocalImages(publicDir, logger, {
             rootDir: nuxt.options.rootDir,
             clientManifest: options.localImages,
+            isIgnored,
           })
           await reloadFolders?.()
           if (template)
