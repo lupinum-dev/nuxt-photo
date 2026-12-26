@@ -85,6 +85,8 @@ export function useLightboxRuntimeState(
     thumbnailFor?: (id: string) => HTMLElement | null
     /** The identity store of the group that owns this lightbox; else this component's own. */
     gallery?: GalleryRuntime
+    /** Whether that group opened with a linked photo. */
+    linked?: boolean
     /** Resolves once the lightbox component is there; a deep link opens only then. */
     ready?: Promise<void>
   } = {},
@@ -105,7 +107,9 @@ export function useLightboxRuntimeState(
     typeof window === 'undefined' ? config.value.initialUrl : window.location.href,
     config.value.lightbox.deepLink,
   )
-  const initialIndex = photos.value.findIndex((photo) => photo.id === initialId)
+  // The group decided at its setup; its viewer may load much later, when the linked photo has arrived.
+  const initialIndex =
+    options.linked === false ? -1 : photos.value.findIndex((photo) => photo.id === initialId)
   const initialOpening = ref(initialIndex >= 0)
   if (initialOpening.value) gallery.requestIndex(initialIndex)
   const rootRef = ref<HTMLElement | null>(null)

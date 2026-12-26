@@ -26,6 +26,7 @@ const viewer = provideLightbox(bridge.photos, undefined, {
   resolveSlide: bridge.resolveSlide,
   thumbnailFor: bridge.thumbnailFor,
   gallery: bridge.gallery,
+  linked: bridge.linked,
   ready,
 })
 onBeforeUnmount(() => bridge.attach(null))

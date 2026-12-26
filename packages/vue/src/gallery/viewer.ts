@@ -8,6 +8,8 @@ import type { GalleryRuntime } from './runtime'
 export type ViewerBridge = {
   readonly photos: ComputedRef<readonly ResolvedPhotoItem[]>
   readonly gallery: GalleryRuntime
+  /** The page opened with a link to one of these photos. */
+  readonly linked: boolean
   /** The replacement lightbox component, or null for the built-in one. */
   readonly component: Component | null
   readonly resolveSlide: (photo: ResolvedPhotoItem) => LightboxSlideRenderer | null
