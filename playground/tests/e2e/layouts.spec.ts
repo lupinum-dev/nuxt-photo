@@ -47,19 +47,9 @@ test('css-only layouts render the same tile boxes before and after hydration', a
         try {
           const page = await context.newPage()
           await stubImageRequests(page)
-          await gotoPlayground(page, `/layouts?layout=${name}`)
-          if (javaScriptEnabled) {
-            // Vue sets __vue_app__ on the root after mount (including hydration) completes.
-            await page.waitForFunction(() =>
-              Boolean(
-                (
-                  document.querySelector('#__nuxt') as
-                    | (HTMLElement & { __vue_app__?: unknown })
-                    | null
-                )?.__vue_app__,
-              ),
-            )
-          }
+          // Without JavaScript there is no Vue to wait for.
+          if (javaScriptEnabled) await gotoPlayground(page, `/layouts?layout=${name}`)
+          else await page.goto(`/layouts?layout=${name}`)
           await page.evaluate(() => document.fonts.ready.then(() => undefined))
           // Accordion hover changes its widths, so keep the pointer outside the album.
           await page.mouse.move(0, 0)
