@@ -130,6 +130,36 @@ it.each([
   history.replaceState(null, '', '/')
 })
 
+// Catches a viewer that reads the address again on the first open: it reported the linked photo,
+// which nobody opened, before the clicked one.
+it('reports only the opened photo when the linked photo arrived after setup', async () => {
+  app.component = null
+  history.replaceState(null, '', '?photo=first')
+  const photos = ref<ReturnType<typeof makePhoto>[]>([])
+  const album = ref<GalleryHandle | null>(null)
+  const active: unknown[] = []
+  const vueApp = createApp({
+    render: () =>
+      h(PhotoAlbum, {
+        ref: album,
+        photos: photos.value,
+        lightbox: { deepLink: true, transition: 'none' },
+        'onUpdate:active': (id: unknown) => active.push(id),
+      }),
+  })
+  vueApp.mount(document.body.appendChild(document.createElement('div')))
+  await flushUi()
+  photos.value = ['first', 'second'].map((id) => makePhoto({ id, src: `/${id}.jpg` }))
+  await flushUi()
+  void album.value!.open(1)
+  await vi.waitFor(() => expect(album.value!.isOpen).toBe(true))
+  await flushUi()
+
+  expect(active).toEqual(['second'])
+  vueApp.unmount()
+  history.replaceState(null, '', '/')
+})
+
 // Catches a gallery that stays dead after one failed download of the viewer.
 it('loads the viewer again on the next open after a failed download', async () => {
   app.component = null

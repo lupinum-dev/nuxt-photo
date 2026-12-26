@@ -45,6 +45,7 @@ vi.mock('@nuxt/kit', () => ({
   resolvePath: resolveAppPath,
   defineNuxtModule: (definition: unknown) => definition,
   hasNuxtModule,
+  isIgnored: () => false,
   useLogger: () => ({ warn: loggerWarn }),
 }))
 

@@ -101,6 +101,7 @@ export function usePhotoGroup<TMeta extends object>(options: PhotoGroupOptions<T
   const bridge: ViewerBridge = {
     photos,
     gallery,
+    linked: linkedIndex >= 0,
     component: resolved === true ? null : resolved,
     resolveSlide: (photo) => capabilitiesById.value.get(photo.id)?.renderSlide ?? null,
     thumbnailFor: (id) => findPhotoTrigger(options.root(), id),

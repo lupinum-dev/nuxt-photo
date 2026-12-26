@@ -23,6 +23,8 @@ export async function readLocalImages(
     cacheDir?: string
     previews?: boolean
     clientManifest?: boolean
+    /** A file or folder that Nuxt leaves out of the published `public/` folder. */
+    isIgnored?: (path: string) => boolean
   } = {},
 ): Promise<Record<string, LocalImage>> {
   const require = createRequire(import.meta.url)
@@ -90,6 +92,7 @@ export async function readLocalImages(
     entries.sort((a, b) => a.name.localeCompare(b.name))
     for (const entry of entries) {
       const path = join(directory, entry.name)
+      if (options.isIgnored?.(path)) continue
       let info: { isDirectory(): boolean; isFile(): boolean } = entry
       if (entry.isSymbolicLink()) {
         try {

@@ -21,6 +21,7 @@ describe('local image dimensions', () => {
       '/photo.jpg': [32, 24],
       '/nested/photo.png': [18, 12],
       '/nested/constructor.png': [18, 12],
+      '/nested/-draft.png': [18, 12],
       '/photo.svg': [26, 16],
       '/with space.png': [14, 10],
       '/oriented.jpg': [20, 40],
@@ -36,6 +37,7 @@ describe('local image dimensions', () => {
       expect(await dimensions(dir, { warn: vi.fn() })).toEqual({
         '/linked/photo.png': [18, 12],
         '/linked/constructor.png': [18, 12],
+        '/linked/-draft.png': [18, 12],
       })
     } finally {
       await rm(dir, { recursive: true, force: true })
