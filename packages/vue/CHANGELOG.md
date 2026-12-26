@@ -1,5 +1,11 @@
 # @lupinum/vue-photo
 
+## 1.2.2
+
+### Patch Changes
+
+- [#151](https://github.com/lupinum-dev/nuxt-photo/pull/151) [`ee17e1e`](https://github.com/lupinum-dev/nuxt-photo/commit/ee17e1effb15a2fcff9e4ae47436ac00cd30086a) Thanks [@Mat4m0](https://github.com/Mat4m0)! - Fix the first click on a photo when the page address has a link to a photo that loaded later: the gallery opened or reported the linked photo instead of the clicked one.
+
 ## 1.2.1
 
 No changes in this release.
